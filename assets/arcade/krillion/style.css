@@ -207,3 +207,41 @@ body[data-phase="done"] .mascot{z-index:15}
 @keyframes companion-chomp{22%{transform:translateX(-7px) scale(.9) rotate(7deg)}42%{transform:translateX(11px) scale(1.24) rotate(-9deg)}58%{transform:translateX(5px) scale(1.02)}74%{transform:translateX(9px) scale(1.18) rotate(-7deg)}}
 .low-power .mascot:not(.poked):not(.celebrate) img{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.mascot img{animation:none!important}}
+
+.arcade-return {
+  position: absolute;
+  top: 8px;
+  left: calc(var(--stage-rail) + 54px);
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #526987;
+  border-radius: 6px;
+  background: #102239;
+  color: #eef5ff;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.arcade-return:hover,
+.arcade-return:focus-visible {
+  background: #1a3551;
+  outline: 2px solid #aee8ff;
+  outline-offset: 2px;
+}
+
+body:not([data-phase="intro"]):not([data-phase="done"]) .arcade-return {
+  top: 75px;
+}
+
+body[data-phase="done"] .results {
+  padding-top: 64px;
+}
+
+@media (max-width: 699px) {
+  body:not([data-phase="intro"]):not([data-phase="done"]) .arcade-return {
+    top: 62px;
+  }
+}
