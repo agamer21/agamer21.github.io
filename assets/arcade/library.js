@@ -187,7 +187,7 @@ function sortedCards() {
     if (mode === "played") return (Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0) || a.name.localeCompare(b.name);
     if (mode === "new") return b.index - a.index;
     if (view === "recent") return (recent.find((x) => x.id === b.id)?.at ?? 0) - (recent.find((x) => x.id === a.id)?.at ?? 0);
-    return a.index - b.index;
+    return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
   });
 }
 
