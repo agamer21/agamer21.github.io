@@ -39,12 +39,24 @@ const search = document.querySelector("#game-search"),
   result = document.querySelector("#library-results"),
   featuredGrid = document.querySelector("#featured-grid");
 
-const featuredGames = [
+const popularPicks = [
   "geometry-dash",
   "subway-surfers",
+  "bloons-td6",
   "retro-bowl",
-  "angry-birds-star-wars-2",
+  "gang-beasts",
+  "super-mario-64",
+  "fnaf",
+  "minecraft-story-mode",
+  "pvz",
+  "angry-birds-2",
+  "hill-climb-racing",
+  "slope",
+  "drive-mad",
+  "cookie-clicker",
+  "pokemon-emerald",
 ];
+const popularityRank = new Map(popularPicks.map((id, rank) => [id, rank]));
 const metaByName = new Map([
   ["Bloons TD 6", { input: "Mouse/Touch", save: "Saves locally" }],
   ["Granny", { input: "Keyboard/Mouse", save: "Session progress" }],
@@ -64,7 +76,7 @@ const metaByName = new Map([
   ["HexGL", { input: "Keyboard", save: "Best scores" }],
   ["Hextris", { input: "Keyboard/Touch", save: "Best scores" }],
   ["Tank Arena", { input: "Keyboard/Touch", save: "Session play" }],
-  ["Krillion", { input: "Mouse/Touch", save: "On site" }],
+  ["OpenKrillion", { input: "Mouse/Touch", save: "On site" }],
   ["Wordle+", { input: "Keyboard/Touch", save: "Daily progress" }],
   ["2048", { input: "Keyboard/Touch", save: "Best score" }],
   ["Five Nights at Epstein's", { input: "Mouse", save: "Session play" }],
@@ -125,6 +137,7 @@ const cards = [...grid.querySelectorAll(".game-card")].map((card, index) => {
     category,
     experimental: category === "Experimental",
     index,
+    popularityRank: popularityRank.get(card.dataset.game) ?? popularPicks.length,
     shell,
     card,
     star,
@@ -147,9 +160,6 @@ function makeFeaturedCard(c) {
   const img = c.card.querySelector(".game-cover img");
   const thumb = document.createElement("img");
   thumb.className = "featured-thumb";
-  if (img?.closest(".game-cover-full-art")) {
-    thumb.classList.add("featured-thumb-full-art");
-  }
   thumb.src = img ? img.getAttribute("src") : "";
   thumb.alt = "";
   thumb.loading = "lazy";
@@ -171,7 +181,7 @@ function makeFeaturedCard(c) {
 }
 function renderHighlights() {
   if (featuredGrid && featuredGrid.childElementCount === 0) {
-    const featured = featuredGames
+    const featured = popularPicks.slice(0, 4)
       .map(id => cards.find(c => c.card.dataset.game === id && !c.experimental))
       .filter(Boolean);
     featuredGrid.replaceChildren(...featured.map(makeFeaturedCard));
@@ -187,7 +197,8 @@ function sortedCards() {
     if (mode === "played") return (Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0) || a.name.localeCompare(b.name);
     if (mode === "new") return b.index - a.index;
     if (view === "recent") return (recent.find((x) => x.id === b.id)?.at ?? 0) - (recent.find((x) => x.id === a.id)?.at ?? 0);
-    return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+    const byGenre = a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+    return mode === "genre" ? byGenre : a.popularityRank - b.popularityRank || byGenre;
   });
 }
 
