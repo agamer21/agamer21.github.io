@@ -11,7 +11,7 @@ shells.update(root / name for name in (
 ))
 theme_script = b'<script type="module" src="/assets/arcade/player-theme.js"></script>'
 for page in root.rglob('*.html'):
-    if page.is_relative_to(root / 'assets/arcade/krillion'):
+    if any(page.is_relative_to(root / game) for game in ('assets/arcade/krillion', 'assets/arcade/web-balatro')):
         continue
     text = page.read_bytes()
     if page in shells and b'</body>' in text and theme_script not in text:

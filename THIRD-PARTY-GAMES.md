@@ -160,3 +160,7 @@ The player uses the Slime Rancher 1.4.3 web build from [Reeyuki/SlimeRanch](http
 ### Square catalog covers
 
 The square covers use existing arcade artwork, with publisher storefront art for [Gang Beasts](https://store.steampowered.com/app/285900/), [Five Nights at Freddy’s](https://store.steampowered.com/app/319510/), [Bloons TD 6](https://store.steampowered.com/app/960090/), and [Balatro](https://store.steampowered.com/app/2379780/). The covers are cropped or composited with solid backgrounds for the AG Arcade catalog.
+
+### Web Balatro launcher
+
+AG Arcade hosts the [MIT-licensed Web Balatro launcher](https://github.com/W0W53R/web-balatro/tree/a7c86d3f3033fbe2d794d5b593a58756d3aa50f8), including its bundled LÖVE browser runtime. Players select their own installed game file. The browser builds and saves the result locally in IndexedDB. AG Arcade distributes the launcher and runtime only.
