@@ -1,0 +1,78 @@
+.arcade-game-controls {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+
+.arcade-game-controls--standalone {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 56px;
+  background: #141922;
+  color: #f5f7fa;
+}
+
+.arcade-game-controls > .arcade-game-back,
+.arcade-game-controls > .arcade-game-fullscreen {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+  background: #242b36;
+  color: #fff;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.arcade-game-controls > .arcade-game-back {
+  order: -1;
+}
+
+.arcade-game-controls > .arcade-game-fullscreen {
+  order: 99;
+  margin-inline-start: auto;
+}
+
+.arcade-game-controls > #page-theme {
+  margin-inline-start: 0;
+}
+
+.arcade-game-controls > :is(.arcade-game-back, .arcade-game-fullscreen):hover {
+  background: #394557;
+}
+
+.arcade-game-controls > :is(.arcade-game-back, .arcade-game-fullscreen):focus-visible {
+  outline: 2px solid #78baff;
+  outline-offset: 2px;
+}
+
+.expanded-player .arcade-game-controls {
+  width: auto;
+}
+
+@media (max-width: 600px) {
+  .arcade-game-controls.arcade-game-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .arcade-game-controls > .arcade-game-back {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  .arcade-game-controls > .arcade-game-fullscreen {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+}

@@ -2,7 +2,7 @@
  * @param {string} version - The name of the version to run.
  */
 function runVersion(version) {
-    loadCachedGame(version).then(
+    return loadCachedGame(version).then(
         /**
          * 
          * @param {Blob} game - The zip data of the game

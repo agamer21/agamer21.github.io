@@ -169,6 +169,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         await renderVersionList()
         status_text.innerText = "Ready"
+        if (new URLSearchParams(location.search).get("play") === "1") {
+            const versions = await listCachedVersions()
+            if (versions.length === 1) {
+                status_text.innerText = "Loading Balatro"
+                await runVersion(versions[0])
+            }
+        }
     } catch (err) {
         showError(err.message)
     }
