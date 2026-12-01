@@ -40,6 +40,7 @@ const search = document.querySelector("#game-search"),
   featuredGrid = document.querySelector("#featured-grid");
 
 const popularPicks = [
+  "krillion",
   "geometry-dash",
   "level-devil",
   "mario-kart-64",
@@ -198,7 +199,7 @@ function makeFeaturedCard(c) {
 }
 function renderHighlights() {
   if (featuredGrid && featuredGrid.childElementCount === 0) {
-    const featured = popularPicks.slice(0, 4)
+    const featured = popularPicks.slice(0, 5)
       .map(id => cards.find(c => c.card.dataset.game === id && !c.experimental))
       .filter(Boolean);
     featuredGrid.replaceChildren(...featured.map(makeFeaturedCard));
