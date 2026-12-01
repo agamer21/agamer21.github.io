@@ -41,20 +41,33 @@ const search = document.querySelector("#game-search"),
 
 const popularPicks = [
   "geometry-dash",
-  "subway-surfers",
-  "bloons-td6",
-  "retro-bowl",
-  "gang-beasts",
+  "level-devil",
+  "mario-kart-64",
   "super-mario-64",
-  "fnaf",
+  "subway-surfers",
+  "balatro",
+  "gladihoppers",
   "minecraft-story-mode",
+  "pokemon-emerald",
+  "bloons-td6",
+  "gang-beasts",
+  "retro-bowl",
+  "we-become-what-we-behold",
+  "fnaf",
   "pvz",
+  "fnae",
+  "pokemon-firered",
+  "pokemon-leafgreen",
+  "pokemon-heartgold",
+  "pokemon-white",
+  "pokemon-ruby",
+  "pokemon-sapphire",
+  "pokemon-ultra-violet",
   "angry-birds-2",
   "hill-climb-racing",
   "slope",
   "drive-mad",
   "cookie-clicker",
-  "pokemon-emerald",
 ];
 const popularityRank = new Map(popularPicks.map((id, rank) => [id, rank]));
 const metaByName = new Map([
@@ -92,6 +105,10 @@ const metaByName = new Map([
   ["Pokémon Emerald", { input: "Keyboard/Gamepad", save: "Browser (EmulatorJS)" }],
   ["Plants vs. Zombies", { input: "Mouse", save: "In-game (Flash/Ruffle)" }],
 ]);
+
+function normalizeSearch(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 const cards = [...grid.querySelectorAll(".game-card")].map((card, index) => {
   const url = new URL(card.href, location.href);
@@ -142,7 +159,7 @@ const cards = [...grid.querySelectorAll(".game-card")].map((card, index) => {
     card,
     star,
     metaEl: card.querySelector(".meta-chip-plays"),
-    searchText: (name + " " + category + " " + card.querySelector("p").textContent + " " + meta.input + " " + meta.save).toLowerCase(),
+    searchText: normalizeSearch(name + " " + category + " " + card.querySelector("p").textContent + " " + meta.input + " " + meta.save),
   };
 });
 for (const category of [...new Set(cards.filter((c) => !c.experimental).map((c) => c.category))].sort()) {
@@ -205,7 +222,7 @@ function sortedCards() {
 let renderedOrder = cards;
 
 function render() {
-  const query = search.value.trim().toLowerCase();
+  const query = normalizeSearch(search.value.trim());
   let count = 0;
   for (const c of cards) {
     if (c.metaEl) {
