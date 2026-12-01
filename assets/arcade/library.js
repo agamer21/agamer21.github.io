@@ -173,16 +173,13 @@ for (const category of [...new Set(cards.filter((c) => !c.experimental).map((c) 
 function makeFeaturedCard(c) {
   const a = document.createElement("a");
   a.className = "featured-card";
+  a.dataset.game = c.card.dataset.game;
   a.href = c.card.href;
   a.setAttribute("aria-label", c.card.getAttribute("aria-label") || `Play ${c.name}`);
   const img = c.card.querySelector(".game-cover img");
-  const thumb = document.createElement("img");
+  const thumb = document.createElement("span");
   thumb.className = "featured-thumb";
-  thumb.src = img ? img.getAttribute("src") : "";
-  thumb.alt = "";
-  thumb.loading = "lazy";
-  thumb.width = 56;
-  thumb.height = 56;
+  if (img) thumb.append(img.cloneNode(false));
   const info = document.createElement("div");
   info.className = "featured-info";
   info.innerHTML = `<span class="featured-name"></span><span class="featured-genre"></span>`;
