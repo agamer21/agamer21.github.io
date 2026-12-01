@@ -241,6 +241,22 @@ canvas#canvas {
   color: var(--accent);
 }
 
+.container .hosted-play {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #000;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.hosted-play:hover {
+  background: var(--hover-accent);
+}
+
 .launcher-credit {
   display: flex;
   flex-wrap: wrap;

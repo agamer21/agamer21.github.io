@@ -24,14 +24,18 @@
     </header>
     <main class="container">
       <h1>Balatro</h1>
-      <p>Choose the Balatro.exe from your own installation. Your browser builds and saves a playable version on this device.</p>
-      <ol>
-        <li>Choose the game file and select Build.</li>
-        <li>Select Load next to the version you built, then Start Game.</li>
-      </ol>
+      <section aria-labelledby="hosted-player-title">
+        <h2 id="hosted-player-title">Play online</h2>
+        <a class="hosted-play" href="https://d3rtzzzsiu7gdr.cloudfront.net/files/balatro/index.html">Play on Hypackel</a>
+      </section>
 
       <section>
-        <h2>New Version</h2>
+        <h2>Use your own game file</h2>
+        <p>Choose a file from your Balatro installation. Your browser builds and saves a playable version on this device.</p>
+        <ol>
+          <li>Choose the game file and select Build.</li>
+          <li>Select Load next to the version you built, then Start Game.</li>
+        </ol>
         <div class="options">
           <label><input type="radio" name="source" value="file" checked id="loadExeRadio"/> Load .exe or .love</label><a href="whereisexe.html">Find your game file</a>&nbsp;<input type="file" id="exeInput"><br>
           <label><input type="radio" name="source" value="vanilla" disabled id="loadVanillaRadio"/> Use Vanilla</label>
