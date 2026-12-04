@@ -164,3 +164,10 @@ The square covers use existing arcade artwork, with publisher storefront art for
 ### Web Balatro launcher
 
 AG Arcade hosts the [MIT-licensed Web Balatro launcher](https://github.com/W0W53R/web-balatro/tree/a7c86d3f3033fbe2d794d5b593a58756d3aa50f8), including its bundled LÖVE browser runtime. Players select their own installed game file. The browser builds and saves the result locally in IndexedDB. AG Arcade distributes the launcher and runtime only.
+
+## External browser games
+
+- [GTA V Web Port](https://playgta5.github.io/) opens the unofficial [upstream archive importer](https://github.com/playgta5/playgta5.github.io). Use a current desktop Chrome or Edge and a compatible archive you are entitled to use. AG Arcade hosts the card artwork only. The upstream launcher handles the archive locally in browser storage.
+- [10 Minutes Till Dawn](https://flanne.itch.io/10-minutes-till-dawn) opens the creator's itch.io browser release and loads its cover from the same listing.
+- [A Dark Room](https://adarkroom.doublespeakgames.com/) opens the creator's browser release with original AG Arcade cover artwork.
+- Browser data for these games is managed on each destination's origin.

@@ -245,3 +245,16 @@ body[data-phase="done"] .results {
     top: 62px;
   }
 }
+
+#archive-dialog { max-width: min(390px, calc(100vw - 32px)); }
+#archive-dialog h2 { margin-top: 0; }
+#archive-form { display: grid; gap: 8px; }
+#archive-date {
+  width: 100%;
+  padding: 9px 10px;
+  color-scheme: dark;
+  color: inherit;
+  background: #0b1424;
+  border: 1px solid #395571;
+  font: inherit;
+}

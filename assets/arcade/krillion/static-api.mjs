@@ -50,7 +50,19 @@ async function draw(random, avoid = new Set()) {
   for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
   return picked;
 }
-const dayNumber = date => Math.floor((Date.parse(date) - Date.parse('2026-07-16')) / 86400000) + 1;
+const FIRST_DIVE = '2026-07-16';
+const dayNumber = date => Math.floor((Date.parse(date) - Date.parse(FIRST_DIVE)) / 86400000) + 1;
+
+function validateArchiveDate(value, today) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < FIRST_DIVE || value >= today) {
+    fail('Choose a past date from the archive.');
+  }
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+    fail('Choose a valid calendar date.');
+  }
+  return value;
+}
 const dailyIds = date => draw(seeded('openkrillion-daily-' + date));
 
 async function puzzle(run) {
@@ -71,6 +83,10 @@ export async function call(path, data) {
     const ids = await dailyIds(date);
     return dto(await puzzle({ date, mode: 'daily', prompt_ids: ids }));
   }
+  if (name === 'archive') {
+    const yesterday = new Date(Date.parse(date) - 86400000).toISOString().slice(0, 10);
+    return { first: FIRST_DIVE, last: yesterday };
+  }
   if (name === 'health') return { ok: true, static: true };
   if (name === 'state') return state(own(runs, params.get('run')));
   if (name === 'review') {
@@ -80,13 +96,17 @@ export async function call(path, data) {
     return { prompts: p.prompts.map(q => ({ ...q, answers: q.answers.map(a => ({ ...a, score: TIERS[a.tier].score })).sort((a, b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: 0, betterThan: null, dist: Array(71).fill(0) };
   }
   if (name === 'start') {
-    const mode = data?.practice === true ? 'practice' : 'daily';
-    let run = mode === 'daily' ? Object.values(runs).find(r => r.mode === 'daily' && r.date === date) : null;
+    const mode = data?.archiveDate !== undefined ? 'archive' : data?.practice === true ? 'practice' : 'daily';
+    const diveDate = mode === 'archive' ? validateArchiveDate(data.archiveDate, date) : date;
+    let run = mode === 'practice' ? null : Object.values(runs).find(r => r.mode === mode && r.date === diveDate);
     if (!run) {
       const seen = new Set(Object.values(runs).filter(r => r.mode === 'practice').flatMap(r => r.prompt_ids));
-      const ids = mode === 'daily' ? await dailyIds(date) : await draw(Math.random, seen);
-      run = { id: crypto.randomUUID(), date, mode, prompt_ids: ids, next_round: 0, round_start: Date.now() + PREVIEW_MS, paused_at: null, completed: 0, created_at: Date.now(), answers: [] };
-      runs[run.id] = run; save(runs);
+      const ids = mode === 'practice' ? await draw(Math.random, seen) : await dailyIds(diveDate);
+      const currentRuns = load();
+      const existing = mode === 'practice' ? null : Object.values(currentRuns).find(r => r.mode === mode && r.date === diveDate);
+      if (existing) return state(existing);
+      run = { id: crypto.randomUUID(), date: diveDate, mode, prompt_ids: ids, next_round: 0, round_start: Date.now() + PREVIEW_MS, paused_at: null, completed: 0, created_at: Date.now(), answers: [] };
+      currentRuns[run.id] = run; save(currentRuns);
     }
     return state(run);
   }
