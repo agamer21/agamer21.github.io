@@ -171,3 +171,5 @@ AG Arcade hosts the [MIT-licensed Web Balatro launcher](https://github.com/W0W53
 - [10 Minutes Till Dawn](https://flanne.itch.io/10-minutes-till-dawn) opens the creator's itch.io browser release and loads its cover from the same listing.
 - [A Dark Room](https://adarkroom.doublespeakgames.com/) opens the creator's browser release with original AG Arcade cover artwork.
 - Browser data for these games is managed on each destination's origin.
+
+- [PolyTrack](https://www.kodub.com/apps/polytrack) launches Kodub’s official online build from the existing arcade route. Room invites, tracks and saves are managed by Kodub. The cover comes from the creator’s itch.io listing. Old mirror progress lives under a different browser origin.
