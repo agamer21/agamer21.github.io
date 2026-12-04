@@ -87,7 +87,7 @@ const metaByName = new Map([
   ["Pokémon Ultra Sun", { input: "Keyboard/Controller", save: "Save files" }],
   ["Pokémon Omega Ruby", { input: "Keyboard/Controller", save: "Save files" }],
   ["Pokémon Alpha Sapphire", { input: "Keyboard/Controller", save: "Save files" }],
-  ["GTA V Web Port", { input: "Keyboard/Mouse", save: "Game archive required" }],
+  ["City Courier", { input: "Keyboard/Touch", save: "Session play" }],
   ["PolyTrack", { input: "Keyboard/Touch", save: "On creator site" }],
   ["A Dark Room", { input: "Mouse/Touch", save: "On creator site" }],
   ["10 Minutes Till Dawn", { input: "Keyboard/Mouse", save: "On creator site" }],
