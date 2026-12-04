@@ -51,3 +51,27 @@
 .featured-info{display:flex;flex-direction:column;min-width:0;gap:3px}
 .featured-name{font-size:14px;font-weight:700;line-height:1.2;color:var(--ink,#172c24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .featured-genre{font-size:12px;color:var(--muted,#65746b)}
+
+.sponsor-section { margin-block: 28px 8px; }
+.sponsor-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--home-line, #dfe6dc);
+  border-radius: 12px;
+}
+.sponsor-card h2 { margin: 0; font-size: 1rem; }
+.sponsor-card p { margin: 4px 0 0; font-size: .875rem; }
+.sponsor-contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
