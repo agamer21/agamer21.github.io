@@ -167,7 +167,6 @@ AG Arcade hosts the [MIT-licensed Web Balatro launcher](https://github.com/W0W53
 
 ## Browser games and external runtimes
 
-- City Courier is an original AG Arcade driving game. It runs entirely from this site and uses Three.js 0.180.0 under the MIT license included in `assets/arcade/city-courier/vendor/LICENSE`. Its city, cars, sound, and missions are created by the game code.
 - [10 Minutes Till Dawn](https://flanne.itch.io/10-minutes-till-dawn) opens an arcade landing page with an optional link to the creator's browser release. itch.io disallows loading that build in our frame. Its cover is from the creator's listing.
 - [A Dark Room](https://adarkroom.doublespeakgames.com/) runs in an arcade player frame using the original creator's site. The cover is original AG Arcade artwork.
 - [PolyTrack](https://www.kodub.com/apps/polytrack) has an arcade landing page with an optional external link for the official multiplayer game. Kodub restricts browser embedding. Room invites, tracks, and browser saves remain on Kodub.
