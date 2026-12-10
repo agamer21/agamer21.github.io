@@ -48,7 +48,7 @@ function gameName() {
 
 function homeGames() {
   const seen = new Set(), list = [];
-  for (const a of document.querySelectorAll('.games-grid .game-card, .originals-grid a')) {
+  for (const a of document.querySelectorAll('.games-grid .game-card')) {
     const name = a.querySelector('h3')?.textContent?.trim();
     if (!name || seen.has(name)) continue;
     seen.add(name); list.push({ name, path: new URL(a.href, location.href).pathname });

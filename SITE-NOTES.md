@@ -260,6 +260,5 @@ The opening tutorial now uses the original Town Center terrain, a bottom-to-righ
 
 Restored the original Town Hall, both houses, animated windmill, trees and flag using the Steam scene's meshes, textures and transforms.
 
-## AG Originals and game reports (2026-12-10)
-- Five original games live in `assets/arcade/originals/<name>/` (Rocket Pants, Slice Storm, Noodle Arena, Stress Dummy, Ruin Dash). They share `originals/shell.css` and `shell.js`, have original SVG covers in `originals/icons/`, and save scores under `agArcade.originals.*` in localStorage. The homepage shows them in an "AG Originals" row and in the main grid.
+## Game reports (2026-12-10)
 - "Not working?" button: `assets/arcade/report.js`, added to every deployed page by `.github/scripts/add-presence.py`. It only shows on the top-level page (not inside game frames). On the homepage it is a footer link with a game picker. Reports go to Firebase Realtime Database `gameReports/*` (project ag-arcade-frontier). Visitors can only write; read reports in the Firebase console under Realtime Database > Data > gameReports.
