@@ -3,6 +3,7 @@ import pathlib
 import sys
 
 script = b'<script type="module" src="/assets/arcade/presence.js"></script>'
+report_script = b'<script type="module" src="/assets/arcade/report.js"></script>'
 root = pathlib.Path(sys.argv[1])
 shells = set(root.glob('*.html'))
 shells.update(root / name for name in (
@@ -18,5 +19,8 @@ for page in root.rglob('*.html'):
         text = text.replace(b'</body>', theme_script + b'</body>')
     if b'</body>' in text and script not in text:
         text = text.replace(b'</body>', script + b'</body>')
+    # "Game not working?" button; report.js only shows itself on the top-level page.
+    if b'</body>' in text and report_script not in text:
+        text = text.replace(b'</body>', report_script + b'</body>')
     if text != page.read_bytes():
         page.write_bytes(text)

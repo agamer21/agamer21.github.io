@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Slice Storm — AG Arcade</title><link rel="icon" href="/assets/arcade/originals/icons/slice-storm.svg"><link rel="stylesheet" href="/assets/arcade/originals/shell.css"><style>:root{--accent:#4fe36b}</style></head><body>
+<canvas id="game" aria-label="Slice Storm game"></canvas>
+<div class="ago-bar"><a class="ago-btn" href="/#games">← AG Arcade</a><span class="ago-title">SLICE <span>STORM</span></span><span class="ago-spacer"></span><button class="ago-btn" id="mute" aria-label="Toggle sound">🔊</button><button class="ago-btn" id="fs">⛶ Fullscreen</button></div>
+<div class="ago-hud"><b id="score">0</b><small id="lives">❤️❤️❤️</small></div>
+<div class="ago-overlay" id="overlay"><div class="ago-card">
+<div class="ago-eyebrow">AG ORIGINALS</div><h1>Slice <span>Storm</span></h1>
+<p>Swipe through the flying veggies and gems. Slice several in one swipe for combo points. Never cut a bomb.</p>
+<div class="ago-row" id="modes"><button class="ago-chip" data-mode="classic" aria-pressed="true">Classic · 3 lives</button><button class="ago-chip" data-mode="rush" aria-pressed="false">Rush · 60 seconds</button></div>
+<button class="ago-play" id="play">SLICE</button>
+<div class="ago-result" id="result"></div><div class="ago-best" id="best"></div>
+<div class="ago-controls">Drag with the mouse or your finger · P to pause</div>
+</div></div>
+<script src="/assets/arcade/originals/shell.js"></script>
+<script>
+(() => {
+const S = AGO.canvas(() => {}), ctx = S.ctx;
+const KINDS = [
+  { n: "tomato", c: "#ff4a3d", in: "#ffb3a6", r: 30, pts: 1 },
+  { n: "eggplant", c: "#7b3fbf", in: "#f2ecd0", r: 32, pts: 1, oval: 1.35 },
+  { n: "pepper", c: "#ffcf2e", in: "#fff4c2", r: 28, pts: 1, oval: 1.25 },
+  { n: "melon", c: "#2fae4f", in: "#ff6b7d", r: 40, pts: 1 },
+  { n: "onion", c: "#d7a0e8", in: "#fbefff", r: 28, pts: 1 },
+  { n: "gem", c: "#3fd7ff", in: "#e8fbff", r: 22, pts: 5, gem: true },
+];
+let mode = "classic", best = AGO.load("slice.best", { classic: 0, rush: 0 });
+let st, trail = [], drawing = false, paused = false, last = 0;
+
+function reset() { st = { items: [], halves: [], splats: [], pops: [], score: 0, lives: 3, time: 60, wave: 0, next: 0.6, running: true, t: 0, combo: 0, comboT: 0, over: false, shake: 0 }; }
+function launch() {
+  st.wave++;
+  const n = 1 + Math.floor(Math.random() * Math.min(5, 1 + st.wave / 6));
+  const bombChance = mode === "rush" ? 0.12 : Math.min(0.22, 0.04 + st.wave * 0.006);
+  for (let i = 0; i < n; i++) {
+    const bomb = Math.random() < bombChance;
+    const k = bomb ? { n: "bomb", c: "#22252e", r: 28, bomb: true } : (Math.random() < 0.06 ? KINDS[5] : KINDS[Math.floor(Math.random() * 5)]);
+    const x = AGO.rand(S.w * .2, S.w * .8);
+    const peak = AGO.rand(S.h * .15, S.h * .45), g = 900;
+    const vy = -Math.sqrt(2 * g * (S.h + 40 - peak));
+    st.items.push({ k, x, y: S.h + 40, vx: (S.w / 2 - x) * AGO.rand(.2, .6) + AGO.rand(-60, 60), vy, rot: 0, vr: AGO.rand(-4, 4), sliced: false, delay: i * 0.18 });
+  }
+  AGO.sfx(180, .12, "triangle", .05, 120);
+}
+function sliceItem(it, ang) {
+  it.sliced = true;
+  if (it.k.bomb) {
+    st.shake = .5; AGO.noise(.6, .35); AGO.sfx(90, .6, "sawtooth", .1, -60);
+    for (let i = 0; i < 30; i++) st.pops.push({ x: it.x, y: it.y, vx: AGO.rand(-500, 500), vy: AGO.rand(-500, 500), life: .8, c: i % 2 ? "#ff8a2a" : "#ffd23f", s: 6 });
+    if (mode === "classic") { st.lives = 0; end("Boom! You sliced a bomb."); } else { st.score = Math.max(0, st.score - 10); st.pops.push({ text: "-10", x: it.x, y: it.y, vy: -60, life: 1 }); }
+    return;
+  }
+  const p = it.k.pts;
+  st.score += p; st.combo++; st.comboT = 0.25;
+  AGO.sfx(it.k.gem ? 1500 : AGO.rand(500, 800), .08, it.k.gem ? "triangle" : "sawtooth", .05, it.k.gem ? 600 : -300);
+  for (const s of [-1, 1]) st.halves.push({ k: it.k, x: it.x, y: it.y, vx: it.vx + Math.cos(ang + Math.PI / 2) * 120 * s, vy: it.vy + Math.sin(ang + Math.PI / 2) * 120 * s - 50, rot: ang, vr: s * 3, side: s, life: 2 });
+  st.splats.push({ x: it.x, y: it.y, r: it.k.r * 1.4, c: it.k.in, life: 1.5 });
+  for (let i = 0; i < 10; i++) st.pops.push({ x: it.x, y: it.y, vx: AGO.rand(-250, 250), vy: AGO.rand(-300, 100), life: .6, c: it.k.c, s: AGO.rand(2, 5) });
+  if (it.k.gem) st.pops.push({ text: "+5", x: it.x, y: it.y, vy: -80, life: 1, c: "#3fd7ff" });
+}
+function end(msg) {
+  if (st.over) return;
+  st.over = true;
+  setTimeout(() => {
+    st.running = false;
+    const rec = st.score > (best[mode] || 0); if (rec) { best[mode] = st.score; AGO.save("slice.best", best); }
+    showBest();
+    AGO.overlay.show(`${msg} ${rec ? "New record! " : ""}Score ${st.score}`);
+    document.getElementById("play").textContent = "PLAY AGAIN";
+  }, 900);
+}
+function showBest() { document.getElementById("best").textContent = `Best: Classic ${best.classic || 0} · Rush ${best.rush || 0}`; }
+function segCircle(ax, ay, bx, by, cx, cy, r) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, t = AGO.clamp(((cx - ax) * dx + (cy - ay) * dy) / l, 0, 1);
+  return Math.hypot(cx - ax - dx * t, cy - ay - dy * t) < r;
+}
+
+function update(dt) {
+  st.t += dt;
+  if (!st.over) {
+    st.next -= dt;
+    if (st.next <= 0) { launch(); st.next = Math.max(0.55, 1.6 - st.wave * 0.025) * (mode === "rush" ? .6 : 1); }
+    if (mode === "rush") { st.time -= dt; if (st.time <= 0) { st.time = 0; end("Time's up!"); } }
+  }
+  for (const it of st.items) {
+    if (it.delay > 0) { it.delay -= dt; continue; }
+    it.vy += 900 * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vr * dt;
+  }
+  st.items = st.items.filter(it => {
+    if (it.sliced) return false;
+    if (it.y > S.h + 80 && it.vy > 0) {
+      if (!it.k.bomb && mode === "classic" && !st.over) { st.lives--; AGO.sfx(160, .25, "square", .05, -80); if (st.lives <= 0) end("You dropped too many."); }
+      return false;
+    }
+    return true;
+  });
+  for (const h of st.halves) { h.vy += 900 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt; }
+  st.halves = st.halves.filter(h => h.life > 0 && h.y < S.h + 120);
+  for (const p of st.pops) { p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; if (!p.text) p.vy += 600 * dt; p.life -= dt; }
+  st.pops = st.pops.filter(p => p.life > 0);
+  for (const s of st.splats) s.life -= dt * .6;
+  st.splats = st.splats.filter(s => s.life > 0);
+  if (st.comboT > 0) { st.comboT -= dt; if (st.comboT <= 0) { if (st.combo >= 3) { const bonus = st.combo; st.score += bonus; st.pops.push({ text: `${st.combo}x COMBO +${bonus}`, x: S.w / 2, y: S.h * .3, vy: -40, life: 1.3, c: "#ffd23f", big: true }); AGO.sfx(700, .3, "triangle", .07, 700); } st.combo = 0; } }
+  st.shake = Math.max(0, st.shake - dt);
+  const now = performance.now(); trail = trail.filter(p => now - p.t < 140);
+  document.getElementById("score").textContent = st.score;
+  document.getElementById("lives").textContent = mode === "rush" ? `⏱ ${Math.ceil(st.time)}s` : "❤️".repeat(Math.max(0, st.lives)) + "🖤".repeat(3 - Math.max(0, st.lives));
+}
+
+function drawItem(k, x, y, rot, half) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const ov = k.oval || 1;
+  if (half) { ctx.beginPath(); ctx.rect(-k.r * 2, half > 0 ? 0 : -k.r * 2, k.r * 4, k.r * 2); ctx.clip(); }
+  if (k.bomb) {
+    ctx.fillStyle = "#22252e"; ctx.beginPath(); ctx.arc(0, 0, k.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ff3d6e"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, k.r - 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#ff3d6e"; ctx.font = "900 22px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✕", 0, 1);
+    ctx.strokeStyle = "#a88"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -k.r); ctx.quadraticCurveTo(10, -k.r - 14, 4, -k.r - 20); ctx.stroke();
+    ctx.fillStyle = Math.random() < .5 ? "#ffd23f" : "#ff8a2a"; ctx.beginPath(); ctx.arc(4, -k.r - 22, 5, 0, Math.PI * 2); ctx.fill();
+  } else if (k.gem) {
+    ctx.fillStyle = k.c; ctx.beginPath(); ctx.moveTo(0, -k.r); ctx.lineTo(k.r, -k.r * .2); ctx.lineTo(0, k.r); ctx.lineTo(-k.r, -k.r * .2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.moveTo(0, -k.r); ctx.lineTo(k.r * .4, -k.r * .2); ctx.lineTo(-k.r * .4, -k.r * .2); ctx.fill();
+  } else {
+    ctx.fillStyle = k.c; ctx.beginPath(); ctx.ellipse(0, 0, k.r, k.r / ov, 0, 0, Math.PI * 2); ctx.fill();
+    if (half) { ctx.fillStyle = k.in; ctx.beginPath(); ctx.ellipse(0, 0, k.r * .82, k.r / ov * .82, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (k.n === "melon" && !half) { ctx.strokeStyle = "#1b7a35"; ctx.lineWidth = 4; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * 11, 0, 4, k.r - 3, 0, 0, Math.PI * 2); ctx.stroke(); } }
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(-k.r * .35, -k.r * .35 / ov, k.r * .25, k.r * .15, -.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3a8a2f"; ctx.beginPath(); ctx.ellipse(0, -k.r / ov - 2, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function draw() {
+  ctx.save();
+  if (st && st.shake > 0) ctx.translate(AGO.rand(-12, 12) * st.shake, AGO.rand(-12, 12) * st.shake);
+  // cutting board background
+  const g = ctx.createLinearGradient(0, 0, 0, S.h); g.addColorStop(0, "#5a3a22"); g.addColorStop(1, "#3b2414");
+  ctx.fillStyle = g; ctx.fillRect(-20, -20, S.w + 40, S.h + 40);
+  ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 2;
+  for (let y = 30; y < S.h; y += 46) { ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= S.w; x += 40) ctx.lineTo(x, y + Math.sin(x * .01 + y) * 6); ctx.stroke(); }
+  if (st) {
+    for (const s of st.splats) { ctx.globalAlpha = Math.min(.5, s.life * .4); ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for (const h of st.halves) drawItem(h.k, h.x, h.y, h.rot, h.side);
+    for (const it of st.items) if (it.delay <= 0) drawItem(it.k, it.x, it.y, it.rot);
+    for (const p of st.pops) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      if (p.text) { ctx.fillStyle = p.c || "#fff"; ctx.font = `900 ${p.big ? 34 : 24}px system-ui`; ctx.textAlign = "center"; ctx.fillText(p.text, p.x, p.y); }
+      else { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // blade trail
+  if (trail.length > 1) {
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let i = 1; i < trail.length; i++) {
+      const a = i / trail.length;
+      ctx.strokeStyle = `rgba(230,255,240,${a})`; ctx.lineWidth = 2 + a * 9; ctx.shadowColor = "#4fe36b"; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+  if (paused) { ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(0, 0, S.w, S.h); ctx.fillStyle = "#fff"; ctx.font = "900 40px system-ui"; ctx.textAlign = "center"; ctx.fillText("PAUSED", S.w / 2, S.h / 2); }
+}
+function loop(t) {
+  const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
+  if (st && st.running && !paused && !AGO.overlay.open) update(dt);
+  draw(); requestAnimationFrame(loop);
+}
+function addPoint(x, y) {
+  const p = { x, y, t: performance.now() }, prev = trail[trail.length - 1];
+  trail.push(p);
+  if (!prev || !st || !st.running || st.over || paused) return;
+  const speed = Math.hypot(x - prev.x, y - prev.y);
+  if (speed < 4) return;
+  if (speed > 25 && Math.random() < .25) AGO.noise(.05, .03);
+  const ang = Math.atan2(y - prev.y, x - prev.x);
+  for (const it of st.items) if (!it.sliced && it.delay <= 0 && segCircle(prev.x, prev.y, x, y, it.x, it.y, it.k.r)) sliceItem(it, ang);
+}
+addEventListener("pointerdown", e => { if (AGO.overlay.open || e.target.closest?.(".ago-bar")) return; drawing = true; trail = []; addPoint(e.clientX, e.clientY); });
+addEventListener("pointermove", e => { if (drawing || e.pointerType === "mouse" && e.buttons) addPoint(e.clientX, e.clientY); });
+addEventListener("pointerup", () => { drawing = false; });
+addEventListener("pointercancel", () => { drawing = false; });
+addEventListener("keydown", e => { if (e.code === "KeyP" || e.code === "Escape") paused = !paused; if (e.code === "Space" && AGO.overlay.open) start(); });
+addEventListener("blur", () => { if (st && st.running) paused = true; });
+document.querySelectorAll("#modes .ago-chip").forEach(b => b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll("#modes .ago-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+function start() { reset(); AGO.overlay.hide(); paused = false; AGO.sfx(500, .2, "triangle", .06, 500); }
+document.getElementById("play").onclick = start;
+showBest(); requestAnimationFrame(loop);
+})();
+</script></body></html>
