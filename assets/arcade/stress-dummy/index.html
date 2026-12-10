@@ -127,15 +127,17 @@ const TOOLS = [
   { id: "stomp", cat: "power", icon: "🦶", name: "Big Stomp", price: 2500 },
   { id: "blackhole", cat: "power", icon: "🕳️", name: "Black Hole", price: 4000 },
 ];
-const HATS = [["none", "No hat", 0], ["cap", "Cap", 150], ["party", "Party hat", 300], ["crown", "Crown", 1500], ["helmet", "Hard hat", 600], ["chef", "Chef hat", 900], ["headset", "Headphones", 1200]];
+const HATS = [["none", "No hat", 0], ["dreads", "Dreads", 0], ["cap", "Cap", 150], ["party", "Party hat", 300], ["crown", "Crown", 1500], ["helmet", "Hard hat", 600], ["chef", "Chef hat", 900], ["headset", "Headphones", 1200]];
 const ROOMS = [["bedroom", "Bedroom", 0], ["yard", "Backyard", 500], ["gym", "Gym", 1000], ["moon", "Moon base (low gravity)", 2500]];
 let save = AGO.load("state", null) || {};
 let coins = save.coins ?? AGO.load("coins", 0), owned = save.owned || AGO.load("owned", ["grab", "punch"]), hat = save.hat || "none", room = save.room || "bedroom", ownedHats = save.ownedHats || ["none"], ownedRooms = save.ownedRooms || ["bedroom"], bestHits = save.bestHits || 0;
 if (!owned.includes("grab")) owned.push("grab");
+if (!ownedHats.includes("dreads")) ownedHats.push("dreads");
+if (!save.dreadsDefault) { hat = "dreads"; save.dreadsDefault = true; }
 let tool = "punch", cat = "hands";
 let pts = [], sticks = [], dummy = null, props = [], fx = [], stains = [], hits = 0, combo = 0, comboT = 0, dizzy = 0, last = 0, drag = null, pointer = { x: 0, y: 0, down: false }, shake = 0, flash = 0;
 let rage = 0, frenzyT = 0, frozenT = 0, sootT = 0, gravFlipT = 0, speech = null, idleT = 0, holdT = 0;
-const persist = () => AGO.save("state", { coins, owned, hat, room, ownedHats, ownedRooms, bestHits });
+const persist = () => AGO.save("state", { coins, owned, hat, room, ownedHats, ownedRooms, bestHits, dreadsDefault: true });
 const FLOOR = () => S.h - 112;
 const gravity = () => (room === "moon" ? 520 : 1400) * (gravFlipT > 0 ? -.55 : 1);
 const R = AGO.rand;
@@ -357,7 +359,24 @@ function update(dt) {
 // ---------- Drawing ----------
 function limb(a, b, w, c) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
 function stitches(a, b) { ctx.strokeStyle = "rgba(60,30,20,.55)"; ctx.lineWidth = 2; for (let i = 1; i < 4; i++) { const x = a.x + (b.x - a.x) * i / 4, y = a.y + (b.y - a.y) * i / 4, an = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * 6, y + Math.sin(an) * 6); ctx.lineTo(x - Math.cos(an) * 6, y - Math.sin(an) * 6); ctx.stroke(); } }
+let headAng = 0;
 function drawHat(kind) {
+  if (kind === "dreads") {
+    // Locs hang toward the real floor, so they swing as the head tips over.
+    const g = { x: Math.sin(-headAng), y: Math.cos(-headAng) };
+    const sway = Math.sin(performance.now() / 260) * 3;
+    ctx.fillStyle = "#2a1a10"; ctx.beginPath(); ctx.arc(0, -4, 34, Math.PI * 1.02, Math.PI * 1.98); ctx.lineTo(30, -12); ctx.quadraticCurveTo(0, -30, -30, -12); ctx.fill();
+    const roots = [[-30, -10, 52], [-26, -20, 56], [-19, -28, 50], [-10, -33, 34], [0, -35, 26], [10, -33, 34], [19, -28, 50], [26, -20, 56], [30, -10, 52]];
+    for (const [rx, ry, len] of roots) {
+      const side = Math.sign(rx) || 0, out = side * 10;
+      const ex = rx + out + g.x * len + sway, ey = ry + g.y * len;
+      const cx = rx + out * 1.4, cy = ry + g.y * len * .35;
+      for (const [w, col] of [[9, "#2a1a10"], [6, "#4a2e1a"]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke(); }
+      ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.5;
+      for (let k = 1; k < 5; k++) { const t = k / 5, x = (1 - t) * (1 - t) * rx + 2 * (1 - t) * t * cx + t * t * ex, y = (1 - t) * (1 - t) * ry + 2 * (1 - t) * t * cy + t * t * ey; ctx.beginPath(); ctx.moveTo(x - 3, y - 1); ctx.lineTo(x + 3, y + 1); ctx.stroke(); }
+      if (len > 45) { ctx.fillStyle = "#ffd23f"; const t = .55, x = (1 - t) * (1 - t) * rx + 2 * (1 - t) * t * cx + t * t * ex, y = (1 - t) * (1 - t) * ry + 2 * (1 - t) * t * cy + t * t * ey; ctx.fillRect(x - 4, y - 2, 8, 4); }
+    }
+  }
   if (kind === "cap") { ctx.fillStyle = "#3b6cff"; ctx.beginPath(); ctx.arc(0, -14, 30, Math.PI, 0); ctx.fill(); ctx.fillRect(-4, -18, 46, 8); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -42, 4, 0, Math.PI * 2); ctx.fill(); }
   if (kind === "party") { ctx.fillStyle = "#ff5d73"; ctx.beginPath(); ctx.moveTo(-18, -26); ctx.lineTo(18, -26); ctx.lineTo(4, -78); ctx.fill(); ctx.fillStyle = "#ffd23f"; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-6 + i * 5, -36 - i * 13, 3, 0, Math.PI * 2); ctx.fill(); } ctx.beginPath(); ctx.arc(4, -80, 6, 0, Math.PI * 2); ctx.fill(); }
   if (kind === "crown") { ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.moveTo(-26, -24); ctx.lineTo(-26, -52); ctx.lineTo(-13, -38); ctx.lineTo(0, -58); ctx.lineTo(13, -38); ctx.lineTo(26, -52); ctx.lineTo(26, -24); ctx.fill(); ctx.fillStyle = "#ff3d6e"; ctx.beginPath(); ctx.arc(0, -32, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#3fd7ff"; ctx.beginPath(); ctx.arc(-16, -30, 3, 0, Math.PI * 2); ctx.arc(16, -30, 3, 0, Math.PI * 2); ctx.fill(); }
@@ -396,7 +415,7 @@ function drawDummy() {
   ctx.fillStyle = blush ? "rgba(255,60,60,.65)" : "rgba(255,120,120,.4)"; ctx.beginPath(); ctx.arc(-19, 8, blush ? 8 : 5, 0, Math.PI * 2); ctx.arc(19, 8, blush ? 8 : 5, 0, Math.PI * 2); ctx.fill();
   for (const s of stains) if (s.part === "head") { ctx.globalAlpha = Math.min(1, s.life); ctx.fillStyle = s.type === "pie" ? "#fff6e0" : "#e8312a"; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ctx.arc(s.ox + Math.cos(a) * 10, s.oy + Math.sin(a) * 10, s.type === "pie" ? 12 : 8, 0, Math.PI * 2); } ctx.fill(); if (s.type === "pie") { ctx.fillStyle = "#ff3d6e"; ctx.beginPath(); ctx.arc(s.ox, s.oy - 6, 4, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
   if (soot) { ctx.globalAlpha = soot * .7; ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-11, -4, 3, 0, Math.PI * 2); ctx.arc(11, -4, 3, 0, Math.PI * 2); ctx.fill(); }
-  drawHat(hat);
+  headAng = ang; drawHat(hat);
   ctx.restore();
   if (frozen) { ctx.fillStyle = "rgba(190,235,255,.28)"; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2; const xs = pts.map(p => p.x), ys = pts.map(p => p.y); const x0 = Math.min(...xs) - 30, y0 = Math.min(...ys) - 30, x1 = Math.max(...xs) + 30, y1 = Math.max(...ys) + 30; ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 18); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x0 + 14, y0 + 20); ctx.lineTo(x0 + 40, y0 + 10); ctx.stroke(); }
   if (dizzy > 1) for (let i = 0; i < 3; i++) { const a = performance.now() / 280 + i * 2.1; ctx.fillStyle = "#ffd23f"; ctx.font = "18px system-ui"; ctx.textAlign = "center"; ctx.fillText("★", h.x + Math.cos(a) * 38, h.y - 46 + Math.sin(a) * 8); }
