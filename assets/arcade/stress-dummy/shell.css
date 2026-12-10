@@ -1,0 +1,33 @@
+/* Stress Dummy page styles */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#07090f;color:#fff;font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.ago-bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 14px;z-index:20;pointer-events:none}
+.ago-bar>*{pointer-events:auto}
+.ago-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,24,.55);backdrop-filter:blur(8px);color:#fff;font:700 13px/1 inherit;text-decoration:none;cursor:pointer}
+.ago-btn:hover{background:rgba(255,255,255,.14)}
+.ago-title{font-weight:900;letter-spacing:.5px;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.ago-title span{color:var(--accent,#ffd23f)}
+.ago-spacer{flex:1}
+.ago-hud{position:fixed;top:56px;left:14px;z-index:15;display:flex;flex-direction:column;gap:2px;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.ago-hud b{font-size:34px;font-weight:900;line-height:1}
+.ago-hud small{font-size:12px;opacity:.8;font-weight:700;letter-spacing:.5px}
+.ago-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(20,26,44,.55),rgba(3,5,10,.88));backdrop-filter:blur(3px)}
+.ago-overlay[hidden]{display:none}
+.ago-card{width:min(420px,100%);padding:28px 26px 24px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center;animation:ago-pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ago-pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.ago-eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--accent,#ffd23f);opacity:.9}
+.ago-card h1{font-size:40px;line-height:1;margin:8px 0 10px;font-weight:950;letter-spacing:-1px}
+.ago-card h1 span{color:var(--accent,#ffd23f)}
+.ago-card p{opacity:.82;font-size:15px;line-height:1.45}
+.ago-play{margin:20px auto 12px;display:block;width:100%;padding:15px;border:0;border-radius:16px;background:var(--accent,#ffd23f);color:#111;font:900 19px/1 inherit;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.35);transition:transform .08s}
+.ago-play:hover{filter:brightness(1.08)}
+.ago-play:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.ago-result{font-size:15px;font-weight:800;min-height:20px}
+.ago-best{font-size:13px;opacity:.75;margin-top:4px}
+.ago-controls{margin-top:14px;font-size:12px;opacity:.6;line-height:1.6}
+.ago-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ago-chip{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 13px/1 inherit;cursor:pointer}
+.ago-chip[aria-pressed="true"]{background:var(--accent,#ffd23f);color:#111;border-color:transparent}
+.ago-chip:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:520px){.ago-card h1{font-size:32px}.ago-title{display:none}}

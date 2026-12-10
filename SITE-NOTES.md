@@ -264,3 +264,4 @@ Restored the original Town Hall, both houses, animated windmill, trees and flag 
 - "Not working?" button: `assets/arcade/report.js`, added to every deployed page by `.github/scripts/add-presence.py`. It only shows on the top-level page (not inside game frames). On the homepage it is a footer link with a game picker. Reports go to Firebase Realtime Database `gameReports/*` (project ag-arcade-frontier). Visitors can only write; read reports in the Firebase console under Realtime Database > Data > gameReports.
 
 - Noodle Arena (worm game vs 14 AI) lives at `assets/arcade/noodle-arena/` as a regular catalog game with its own icon. Saves use `agArcade.noodle.*`.
+- Stress Dummy (ragdoll toy, 22 tools, hats, rooms, frenzy meter) lives at `assets/arcade/stress-dummy/` as a regular catalog game. Saves use `agArcade.dummy.*`.
