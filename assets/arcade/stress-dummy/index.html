@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Stress Dummy — AG Arcade</title><link rel="icon" href="/assets/arcade/stress-dummy/icon.svg"><link rel="stylesheet" href="/assets/arcade/stress-dummy/shell.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kick the Izeah — AG Arcade</title><link rel="icon" href="/assets/arcade/stress-dummy/icon.svg"><link rel="stylesheet" href="/assets/arcade/stress-dummy/shell.css"><style>
 :root{--accent:#ff5d73}
 #dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;width:min(760px,calc(100vw - 16px));border-radius:20px;background:rgba(10,14,24,.78);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);padding:6px 8px 8px}
 #cats{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}
@@ -21,19 +21,19 @@
 #style h3{font-size:13px;letter-spacing:1px;opacity:.7;margin-top:6px}
 @media(max-width:520px){#tools button{width:60px}#rage{width:130px}}
 </style></head><body>
-<canvas id="game" aria-label="Stress Dummy game"></canvas>
-<div class="ago-bar"><a class="ago-btn" href="/#games">← AG Arcade</a><span class="ago-title">STRESS <span>DUMMY</span></span><span class="ago-spacer"></span><button class="ago-btn" id="styleBtn">🎩 Style</button><button class="ago-btn" id="reset">↺ Reset</button><button class="ago-btn" id="mute" aria-label="Toggle sound">🔊</button><button class="ago-btn" id="fs">⛶</button></div>
+<canvas id="game" aria-label="Kick the Izeah game"></canvas>
+<div class="ago-bar"><a class="ago-btn" href="/#games">← AG Arcade</a><span class="ago-title">KICK THE <span>IZEAH</span></span><span class="ago-spacer"></span><button class="ago-btn" id="styleBtn">🎩 Style</button><button class="ago-btn" id="reset">↺ Reset</button><button class="ago-btn" id="mute" aria-label="Toggle sound">🔊</button><button class="ago-btn" id="fs">⛶</button></div>
 <div class="ago-hud"><b id="coins">🪙 0</b><small id="hits">0 hits</small></div>
 <div id="rage"><small id="rageLabel">FRENZY</small><div><i id="rageBar"></i></div></div>
 <div id="dock"><div id="cats" role="tablist"></div><div id="tools" role="toolbar" aria-label="Tools"></div></div>
 <div class="ago-overlay" id="overlay"><div class="ago-card">
-<div class="ago-eyebrow">STRESS RELIEF · RAGDOLL</div><h1>Stress <span>Dummy</span></h1>
-<p>Meet Patches, a squishy felt dummy who can take anything. Punch him, launch rockets, freeze him, drop a black hole on him. Every hit earns coins for bigger toys.</p>
+<div class="ago-eyebrow">STRESS RELIEF · RAGDOLL</div><h1>Kick the <span>Izeah</span></h1>
+<p>Meet Izeah, a squishy felt dummy with fresh dreads who can take anything. Punch him, launch rockets, freeze him, drop a black hole on him. Every hit earns coins for bigger toys.</p>
 <button class="ago-play" id="play">LET'S GO</button>
 <div class="ago-result" id="result"></div>
-<div class="ago-controls">Pick a tool at the bottom · Click or tap to use it · Fill the Frenzy bar for double coins<br>Number keys pick tools · R resets Patches</div>
+<div class="ago-controls">Pick a tool at the bottom · Click or tap to use it · Fill the Frenzy bar for double coins<br>Number keys pick tools · R resets Izeah</div>
 </div></div>
-<div class="ago-overlay" id="styleOverlay" hidden><div class="ago-card"><div class="ago-eyebrow">STYLE SHOP</div><h1>Dress <span>Patches</span></h1><div id="style"></div><button class="ago-play" id="styleClose">DONE</button></div></div>
+<div class="ago-overlay" id="styleOverlay" hidden><div class="ago-card"><div class="ago-eyebrow">STYLE SHOP</div><h1>Dress <span>Izeah</span></h1><div id="style"></div><button class="ago-play" id="styleClose">DONE</button></div></div>
 <script src="/assets/arcade/stress-dummy/shell.js"></script>
 <script>
 (() => {
@@ -546,7 +546,7 @@ addEventListener("keydown", e => {
   if ((e.code === "Space" || e.code === "Enter") && !document.getElementById("overlay").hidden) { e.preventDefault(); document.getElementById("play").click(); }
 });
 document.getElementById("reset").onclick = () => { build(); SND.pop(); say(["Good as new!", "I'm back!"], "hey", true); };
-document.getElementById("play").onclick = () => { AGO.overlay.hide(); SND.buy(); setTimeout(() => say(["Hi! I'm Patches!", "Go easy on me!"], "hey", true), 400); };
+document.getElementById("play").onclick = () => { AGO.overlay.hide(); SND.buy(); setTimeout(() => say(["Hi! I'm Izeah!", "Go easy on me!"], "hey", true), 400); };
 document.getElementById("styleBtn").onclick = () => { renderStyle(); document.getElementById("styleOverlay").hidden = false; };
 document.getElementById("styleClose").onclick = () => { document.getElementById("styleOverlay").hidden = true; };
 build(); renderCats(); renderTools(); requestAnimationFrame(loop);
