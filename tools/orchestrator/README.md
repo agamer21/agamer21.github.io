@@ -9,7 +9,7 @@ workflow only publishes listed site folders).
 | --- | --- |
 | `config.json` | Model tiers, difficulty routing, allowance thresholds, worktree settings, OpenCode permissions for delegated runs |
 | `lib/models.mjs` | Discovers models with `opencode models` (+ Ollama), keeps only Go and free ones, picks a model |
-| `lib/usage.mjs` | Reads the real Go allowance (`/api/experimental/usage/limits`): rolling 5-hour, weekly, monthly. Falls back to a local token estimate |
+| `lib/usage.mjs` | Reads the real Go allowance (Go usage endpoint): rolling 5-hour, weekly, monthly. Falls back to the Console endpoint, then a local token estimate |
 | `lib/tasks.mjs` | Persistent queue, runner, resume, limit fallback, path guard |
 | `lib/worktree.mjs` | One sparse git worktree per task on `orch/<id>`; merge after review (never pushes) |
 | `cli.mjs` | Command line + background worker |
@@ -28,8 +28,13 @@ State lives in `.orchestrator/` (gitignored): `state.json`, `ledger.jsonl`, `log
 
 ## Real allowance numbers
 
-OpenCode only reports the Go allowance when it is signed in to an OpenCode Console workspace. Until then
-the numbers are an estimate from tokens this orchestrator used against `localEstimate` in `config.json`.
+`lib/usage.mjs` reads the real rolling 5-hour, weekly and monthly meters from
+`GET https://opencode.ai/inference/go/v1/usage`, using the Go key OpenCode already stores (read at call
+time, sent only to opencode.ai, never logged). If that fails it tries the Console endpoint, then a local
+token estimate (`localEstimate` in `config.json`). `usage` shows which `source` was used.
+
+Go only charges past its limits if **Extra Usage** is turned on in the OpenCode Console Go page. This tool
+cannot read or change that setting; keep it off.
 
 ## Safety
 
