@@ -185,5 +185,11 @@ Imported from each project's official repository at the commit shown. Each game'
 | Prestige Tree | Jacorb90 (The Modding Tree by Acamaeda) | MIT | https://github.com/Jacorb90/Prestige-Tree at `cec9198c8ce9` |
 | Space Company | sparticle999 | MIT | https://github.com/sparticle999/SpaceCompany at `da4881e465a3` |
 | Clumsy Bird | Ellison Leão | GPL-3.0 | https://github.com/ellisonleao/clumsy-bird at `fae3d487d510` |
+| Core Ball | Random (YangHao) | MIT | https://github.com/randomyang/core-ball at `3dff3f1160a1` |
+| DodecaDragons | Demonin | MIT | https://github.com/DemoninCG/DodecaDragons at `0ed545495bc7` (third-party font files not included) |
+| Omega Layers | veprogames | MIT | https://github.com/veprogames/omega-layers at `023087a86632` (font not included; Vue 2.7.16 MIT and @antimatter-dimensions/notations 1.6.0 MIT bundled in `vendor/`) |
+| Idle Football Manager | veprogames | MIT | https://github.com/veprogames/idle-football-manager at `d4c371e21d88` |
 
 Changes from upstream: Space Company's Google Analytics snippet was removed. Prestige Tree loads a local copy of Vue 2.6.12 (MIT) instead of the jsDelivr CDN, and its unused `Old Code/` folder and `demo.html` were left out. Dino Runner's README demo GIFs were left out. Antimatter Dimensions is the original (pre-rewrite) version: upstream replaced index.html with a redirect to the official site in commit 36a4e0b (2022-12-17), so AG Arcade serves the full MIT game page from upstream commit 96f9af8 instead; its PlayFab cloud save only runs on Kongregate, so it makes no outside calls here. Dino Runner is based on the Chromium project's offline game (BSD-3-Clause); Chrome and Google are trademarks of Google LLC and this page is not affiliated with Google.
+
+The four MIT games added on 2026-12-11 load only local files. Core Ball's script tags use local `js/` paths instead of `dev.me`, and its RequireJS `baseUrl` is local. DodecaDragons loads a local copy of jQuery 3.6.0 (MIT) and its missing font files fall back to system fonts. Omega Layers' `polyfill.io` script tag was deleted, and it loads local copies of Vue 2.7.16 (MIT) and @antimatter-dimensions/notations 1.6.0 (MIT) from `vendor/`; its missing font falls back to monospace. Idle Football Manager loads only its own files and fonts. Authors' website, Discord, Patreon and GitHub links remain ordinary links.

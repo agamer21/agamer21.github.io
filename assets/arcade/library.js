@@ -106,6 +106,10 @@ const metaByName = new Map([
   ["Cookie Clicker", { input: "Mouse/Touch", save: "Saves locally" }],
   ["Flappy Bird", { input: "Tap/Keyboard", save: "Best score" }],
   ["Idle Breakout", { input: "Mouse/Touch", save: "Saves progress" }],
+  ["Core Ball", { input: "Mouse/Touch", save: "Best scores" }],
+  ["DodecaDragons", { input: "Mouse/Touch", save: "Saves locally" }],
+  ["Omega Layers", { input: "Mouse/Touch", save: "Saves locally" }],
+  ["Idle Football Manager", { input: "Mouse/Touch", save: "Saves locally" }],
   ["Pokémon Emerald", { input: "Keyboard/Gamepad", save: "Browser (EmulatorJS)" }],
   ["Plants vs. Zombies", { input: "Mouse", save: "In-game (Flash/Ruffle)" }],
 ]);

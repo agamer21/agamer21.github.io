@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Smoke check for the six open-source games wrapped under assets/arcade/oss/.
+// Smoke check for the ten open-source games wrapped under assets/arcade/oss/.
 // No dependencies: reads files with node:fs only.
 //
 // For each slug it verifies:
@@ -24,6 +24,10 @@ const SLUGS = [
   'prestige-tree',
   'space-company',
   'clumsy-bird',
+  'core-ball',
+  'dodecadragons',
+  'omega-layers',
+  'idle-football-manager',
 ];
 
 const PLAYERS_DIR = join(ROOT, 'assets', 'arcade', 'players');
@@ -161,7 +165,7 @@ function findLicense(gameDir) {
   // Fall back to licence files with an extension, such as LICENSE.md.
   try {
     for (const entry of readdirSync(gameDir)) {
-      if (/^(licen[cs]e|copying)(\.[^.]*)?$/i.test(entry) && isFile(join(gameDir, entry))) return entry;
+      if (/^(licen[cs]e|copying)([._-].*)?$/i.test(entry) && isFile(join(gameDir, entry))) return entry;
     }
   } catch {
     /* folder missing: nothing to find */
