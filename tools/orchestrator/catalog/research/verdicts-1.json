@@ -1,0 +1,682 @@
+[
+  {
+    "name": "\u000b-3",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "No candidate is a game: they are a code-snippet site, the D3 charting library and an AI model repo."
+  },
+  {
+    "name": "\u000b3D Pinball Space Cadet",
+    "verdict": "reject",
+    "repo": "Neo-Desktop/3d-pinball-space-cadet",
+    "license": "MIT",
+    "playable": "needs-build",
+    "reason": "Archived disassembly of Maxis' game that needs the original game data files (PINBALL.DAT, FONT.DAT), so it is a decompile built on someone else's assets."
+  },
+  {
+    "name": "\u000bA Dance of Fire and Ice",
+    "verdict": "reject",
+    "repo": "HitMargin/A-Dance-of-Fire-and-Ice-Mobile---Load-Custom-Level",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is an Android injection mod for the commercial A Dance of Fire and Ice app, not the game."
+  },
+  {
+    "name": "\u000bBabel Tower",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Babel/ES6 tutorial, an NLP library and a video-call app; none is the game."
+  },
+  {
+    "name": "\u000bCapuchin",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a JavaScript engine, a newsletter tool and a neural-network generator; none is the game."
+  },
+  {
+    "name": "\u000bCold Front",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an aid-request web frontend and an Android fan controller; none is the game."
+  },
+  {
+    "name": "\u000bDeath Run",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Star Wars trench-run game and a Minecraft server plugin, not the listed web game."
+  },
+  {
+    "name": "\u000bElytra Flight",
+    "verdict": "reject",
+    "repo": "franzitrone/elytra-flight-hud",
+    "license": "CC0-1.0",
+    "playable": "unknown",
+    "reason": "Both repos are Minecraft mods (a flight HUD and an auto-flight mod), not the game."
+  },
+  {
+    "name": "\u000bGo to bed",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a .NET library and an AWS sample app; neither is a game."
+  },
+  {
+    "name": "\u000bIrori",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a desktop game launcher, a font and a Lazy K interpreter; none is the game."
+  },
+  {
+    "name": "\u000bRoulette Hero",
+    "verdict": "flag",
+    "repo": "Luca-Javier/Roulette-Hero",
+    "license": "Apache-2.0",
+    "playable": "needs-build",
+    "reason": "Exact-name Apache-2.0 web game, but check that the listed game is this one, that its art and audio are the author's own (README is silent) and that a Vite build works."
+  },
+  {
+    "name": "\u000bShape Transform",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a PyTorch model and a Fourier-transform demo; neither is the game."
+  },
+  {
+    "name": "\u000bSilk Melody",
+    "verdict": "reject",
+    "repo": "lamnguyenkhoa/SilkMelody",
+    "license": "MIT",
+    "playable": "needs-build",
+    "reason": "The only repo is a self-described 'bootleg' Unity project with no web build and no license stated for its assets."
+  },
+  {
+    "name": "\u000bState.io",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Swift async state-machine library, not the game."
+  },
+  {
+    "name": "\u000bSteep Descent",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "All three repos are optimisation and gradient-descent code, not the game."
+  },
+  {
+    "name": "\u000bXor",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are two Go ORM libraries and a C++ string-encryption header; none is the game."
+  },
+  {
+    "name": "\u000bZen Word",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Zend Framework WordPress connector, not the game."
+  },
+  {
+    "name": "1",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an AI model repo and a Windows debloat script; neither is a game."
+  },
+  {
+    "name": "2048 Cupcakes",
+    "verdict": "flag",
+    "repo": "0x0800/2048-CUPCAKES",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "Static github.io cupcakes variant of 2048, but check that this repo is the original cupcakes edition and where the cupcake photos come from; the MIT file is only the base 2048 code license."
+  },
+  {
+    "name": "2D Shooting",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Rust/Bevy shooting gallery and a Godot tutorial project; neither is the listed game."
+  },
+  {
+    "name": "3Dash",
+    "verdict": "reject",
+    "repo": "art0007i/3DashUtils",
+    "license": "GPL-3.0",
+    "playable": "unknown",
+    "reason": "The game itself is absent: candidates are a Home Assistant dashboard, a PHP site generator and a mod for the itch.io game 3Dash."
+  },
+  {
+    "name": "8 Ball Classic",
+    "verdict": "flag",
+    "repo": "henshmi/Classic-8-Ball-Pool",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "Original MIT web pool game with a prebuilt dist, but its name is 'Classic 8-Ball Pool', so check that it is the listed game and that its table and ball artwork is the author's own."
+  },
+  {
+    "name": "Advent Neon",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Both repos are Advent of Code TypeScript projects, not the game."
+  },
+  {
+    "name": "Allocation",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are Java, Rust and C# libraries or analysers; none is a game."
+  },
+  {
+    "name": "Amorphous +",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a disk benchmark, a GNOME theme and a glass-physics library; the game is not among them."
+  },
+  {
+    "name": "Are We There Yet",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a C ASCII animation and a Ruby project-tracking app; neither is the game."
+  },
+  {
+    "name": "Ascent",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Rust logic-programming crate, an HPC visualisation library and a gacha tool; none is the game."
+  },
+  {
+    "name": "Asteroids",
+    "verdict": "reject",
+    "repo": "dmcinnes/HTML5-Asteroids",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "The game repos are homemade clones of Atari's Asteroids (the third is a solar-system map), not the original game, and the title is Atari's brand."
+  },
+  {
+    "name": "b",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are programming-book and tutorial list repos; none is a game."
+  },
+  {
+    "name": "Backrooms",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an AI chat app and a cheat for Escape the Backrooms; neither is the listed game."
+  },
+  {
+    "name": "Ball Blast",
+    "verdict": "reject",
+    "repo": "herbou/Tuto_Ball_Blast_Clone",
+    "license": "MIT",
+    "playable": "needs-build",
+    "reason": "The only repo is a self-described Ball Blast clone made for a video tutorial, as a Unity project with no web build."
+  },
+  {
+    "name": "Ballistic",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an ARM JIT engine, a missile-range simulator and BombSquad server scripts; none is the game."
+  },
+  {
+    "name": "BallZ",
+    "verdict": "reject",
+    "repo": "GamEditor/Ballz-Brick-Breaker-Unity",
+    "license": "MIT",
+    "playable": "needs-build",
+    "reason": "The game repo is a self-described Unity clone of Swipe Brick Breaker (the other is a keyboard design), so it is not the original."
+  },
+  {
+    "name": "BAS",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a tutorial list, a bash guide and a voice-conversion tool; none is a game."
+  },
+  {
+    "name": "Batter Up",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "All three repos are battery upgrade or monitoring projects, not the game."
+  },
+  {
+    "name": "Battle Simulator",
+    "verdict": "flag",
+    "repo": "dimitarbez/battle-simulator",
+    "license": "GPL-3.0",
+    "playable": "needs-build",
+    "reason": "Exact-name original React strategy game under GPL-3.0, but check that it is the listed game, that its art and audio are the author's own, and that an npm build works."
+  },
+  {
+    "name": "Battles",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Phoenix/Elixir Battleship app, a dev-environment tool and a SQL Battleship; none is the listed game."
+  },
+  {
+    "name": "Blackjack",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Go webcam library and a security wordlist repo; neither is the game."
+  },
+  {
+    "name": "Blockpost",
+    "verdict": "reject",
+    "repo": "Erzis900/Blockpost-internal-cheat",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is a cheat for the Steam game Blockpost Legacy, not the game."
+  },
+  {
+    "name": "Bloodmoney",
+    "verdict": "reject",
+    "repo": "VertofChest/bloodmoneymodman",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is a mod manager for Hitman: Blood Money, not a game."
+  },
+  {
+    "name": "Bounce Back",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Go redirector for red-team operations, not the game."
+  },
+  {
+    "name": "Brawl Stars (REMAKE)",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "No repo is a remake: they are a bot, a private server and a protocol client, and Brawl Stars is Supercell's IP."
+  },
+  {
+    "name": "Bridge Race",
+    "verdict": "reject",
+    "repo": "SynI20N/BridgeRace",
+    "license": "MIT",
+    "playable": "needs-build",
+    "reason": "The only repo is a README-less Unity mobile project that shares the name of a commercial hypercasual game (almost certainly a clone) and has no web build."
+  },
+  {
+    "name": "Bunnyland",
+    "verdict": "flag",
+    "repo": "SkullCyberArmy-Official/bunnyland",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "Exact-name MIT mini game with a static index.html, but check that the listed Bunnyland is this small hobby game and that its images are the author's own."
+  },
+  {
+    "name": "CaptchaWare",
+    "verdict": "flag",
+    "repo": "NonsenseNH/CaptchaWare",
+    "license": "Apache-2.0 (code only)",
+    "playable": "needs-build",
+    "reason": "This is the real game, but the README forbids redistributing it unmodified without the author's permission (only the code is Apache-2.0) and it needs a Godot web export; get permission first."
+  },
+  {
+    "name": "Car Drawing",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a p5.js card demo, a gacha simulator and a Cardputer drawing app; none is the game."
+  },
+  {
+    "name": "Cave Crawler",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Minecraft server plugin, not the game."
+  },
+  {
+    "name": "Cell Machine",
+    "verdict": "reject",
+    "repo": "KyYay/CelLua-Machine",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is a fan-made LÖVE remake of Sam Hogan's Cell Machine, not the original and not a web game."
+  },
+  {
+    "name": "Chickenwar",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Counter-Strike: Global Offensive chicken plugin, not the listed web game."
+  },
+  {
+    "name": "Class of ‘09",
+    "verdict": "reject",
+    "repo": "EDUrocks-Group/Class-Of-09-The-Flip-Side",
+    "license": "GPL-3.0",
+    "playable": "static",
+    "reason": "Unauthorised Ren'Py web port of the commercial visual novel with the game data bundled; the GPL file does not cover the game's assets."
+  },
+  {
+    "name": "Cleanup.io",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a sea-level data cleaner and an iOS cleanup script; neither is the game."
+  },
+  {
+    "name": "Coal LLC",
+    "verdict": "reject",
+    "repo": "Der-Floh/coal-llc-mods",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is a collection of mods for the Steam game Coal LLC, not the game."
+  },
+  {
+    "name": "Coffee Maker",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a DeLonghi coffee-machine hack and a code generator; neither is the game."
+  },
+  {
+    "name": "Color Shift",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an Android color picker and a Java tiling-image tool; neither is the game."
+  },
+  {
+    "name": "Core Ball",
+    "verdict": "import",
+    "repo": "randomyang/core-ball",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "The author's own repo of the 2015 Core Ball game, with its release history, an MIT license and a static index.html in the root."
+  },
+  {
+    "name": "Crazy Cars",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Godot class project and an Unreal Engine 4 sample; neither is the listed game."
+  },
+  {
+    "name": "Dash Party",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Django JWT dashboard, not the game."
+  },
+  {
+    "name": "Deltatraveler",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Both repos are save editors for the game, not the game itself."
+  },
+  {
+    "name": "Dodecadragons",
+    "verdict": "import",
+    "repo": "DemoninCG/DodecaDragons",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "Repo of the game by its author Demonin, under MIT with no asset restrictions in the README, with a static index.html in the root."
+  },
+  {
+    "name": "Draw Climber",
+    "verdict": "reject",
+    "repo": "sr-ght/draw-climber",
+    "license": "GPL-3.0",
+    "playable": "needs-build",
+    "reason": "The only repo is a third-party Unity re-creation of Draw Climber (demo titled 'simple-draw-climber'), not the original game."
+  },
+  {
+    "name": "Dreader",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Both repos are an EPUB reader app and its server, not the horror game."
+  },
+  {
+    "name": "DUD",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Visual Studio extension, a git notifier and a web-scraping framework; none is a game."
+  },
+  {
+    "name": "Dungeon Raid",
+    "verdict": "reject",
+    "repo": "kaiyoti/open-dungeon-raid",
+    "license": "GPL-3.0",
+    "playable": "static",
+    "reason": "Fan-made reimplementation that bundles art and sounds extracted from the original APK, which the README says belong to the original developer."
+  },
+  {
+    "name": "Edelweiss",
+    "verdict": "flag",
+    "repo": "felixmariotto/Edelweiss",
+    "license": "CC0-1.0",
+    "playable": "unknown",
+    "reason": "Open-source three.js game by its author under CC0, but it is served by a Node app (app.js, Procfile) and mentions multiplayer mods; check that public/ runs as a standalone static page."
+  },
+  {
+    "name": "Egg",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Node.js framework, Pterodactyl eggs and an Electron boilerplate; none is the game."
+  },
+  {
+    "name": "Elastic Face",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Both repos are Elasticsearch example projects, not the game."
+  },
+  {
+    "name": "Escape Road",
+    "verdict": "reject",
+    "repo": "aymaan2peak/escape-road-game",
+    "license": "MIT",
+    "playable": "static",
+    "reason": "Two repos are unauthorised rehosts of the azgames.io Unity build (one says rights stay with the creators) and the third is a different endless-runner game."
+  },
+  {
+    "name": "Evergreen",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a React UI framework, a skills list and a PowerShell module; none is the game."
+  },
+  {
+    "name": "Evolution",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are Swift proposals, a logic-circuit simulator and a .NET architecture guide; none is the game."
+  },
+  {
+    "name": "Flappy Dunk (currently broken)",
+    "verdict": "reject",
+    "repo": "MedAnisBenSalah/Flappy-Dunker-Madness",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is a self-described Android clone of Voodoo's Flappy Dunk, not the original game."
+  },
+  {
+    "name": "Football Legends",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a React app that lists football players, not the game."
+  },
+  {
+    "name": "Geometry Vibes",
+    "verdict": "reject",
+    "repo": "KeithDobbelaere/GeometryVibes3D-PicoCalc",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "The only repo is a fan port of Geometry Vibes 3D for the PicoCalc handheld, not the original web game."
+  },
+  {
+    "name": "GLFighters",
+    "verdict": "flag",
+    "repo": "wedaly/GLFighters-SDL",
+    "license": "MIT",
+    "playable": "needs-build",
+    "reason": "Repo holds David Rosen's original source plus a third-party SDL/WASM port under an MIT license naming the author; check that the author really released the game with its art and sounds under MIT, and build it with emscripten."
+  },
+  {
+    "name": "Gobble",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Bluetooth server, a browser extension and an NFT project; none is the game."
+  },
+  {
+    "name": "Gold Miner",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a Grin crypto miner and a Slack summarising tool; neither is the game."
+  },
+  {
+    "name": "Gravity",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an Android snapping helper, a programming language and a Pi-hole sync tool; none is the game."
+  },
+  {
+    "name": "Gravity Mod",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "All three repos are scientific gravity-model implementations, not the game."
+  },
+  {
+    "name": "GRN",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "All three repos are computer-vision research code, not the game."
+  },
+  {
+    "name": "Grow Your Garden",
+    "verdict": "flag",
+    "repo": "Gmast2662/grow-your-garden",
+    "license": "MIT",
+    "playable": "unknown",
+    "reason": "Exact-name MIT browser game with an index.html, but it ships with a Node login and multiplayer backend and the author calls it AI-coded and closed; check that it is the listed game and that it plays without the server."
+  },
+  {
+    "name": "Guncho",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is an archive of the Guncho wiki, not the game."
+  },
+  {
+    "name": "Handshakes",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a GitHub follower-chain experiment, not the puzzle game."
+  },
+  {
+    "name": "Hanger 2",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "The only repo is a Zend Framework 2 view-helper module, not the game."
+  },
+  {
+    "name": "Harvest.io",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Both repos are Singer data-extraction taps for the Harvest API, not the game."
+  },
+  {
+    "name": "Hide n Seek",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are a JavaScript malware-research tool and a ROS robot package; neither is the game."
+  },
+  {
+    "name": "High Stakes",
+    "verdict": "reject",
+    "repo": "",
+    "license": "",
+    "playable": "unknown",
+    "reason": "Candidates are an analytics toolkit, an ML article and a VEX robotics codebase; none is the game."
+  }
+]
