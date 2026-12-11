@@ -1,86 +1,676 @@
 [
-{"name": "Highway Racer", "verdict": "reject", "repo": "jeffrypaul37/Highway-Racer", "license": "Apache-2.0", "playable": "needs-build", "reason": "The only candidate is a Unity Android project, not the browser game Highway Racer."},
-{"name": "Hooked", "verdict": "reject", "repo": "odavid/typeorm-transactional-cls-hooked", "license": "MIT", "playable": "unknown", "reason": "All three candidates are JavaScript or React libraries, none is a game."},
-{"name": "Idle Breakout", "verdict": "flag", "repo": "SoBloxsy/idle-breakout", "license": "MIT", "playable": "static", "reason": "Repo holds what looks like the real game's GameMaker HTML5 export plus a save-code generator, but the README never claims authorship and the MIT license belongs to the uploader; confirm that SoBloxsy is the game's original author (it reads like a re-host) and only import if so."},
-{"name": "Idle Football Manager", "verdict": "import", "repo": "veprogames/idle-football-manager", "license": "MIT", "playable": "static", "reason": "The author's own 2021 incremental web game, MIT licensed (root LICENSE, README has no asset exclusions) and runnable from index.html in the repo root."},
-{"name": "Ink Game", "verdict": "reject", "repo": "caoxing9/inkwave-game", "license": "MIT", "playable": "needs-server", "reason": "No candidate is the listed game: one is a blockchain smart-contract tool and the other a Splatoon-style browser re-creation that needs a server."},
-{"name": "Intellisphere", "verdict": "reject", "repo": "VIJAYAPANDIANT/intellisphere", "license": "MIT", "playable": "unknown", "reason": "The only candidate is an enterprise decision-intelligence platform, not a game."},
-{"name": "Islander", "verdict": "reject", "repo": "Genentech/Islander", "license": "MIT", "playable": "unknown", "reason": "Candidates are a cell-biology research repo and a macOS menu-bar utility, not a game."},
-{"name": "Leader Strike", "verdict": "reject", "repo": "toppev/StrikeLeaderboards", "license": "MIT", "playable": "unknown", "reason": "The only candidate is a Minecraft Spigot plugin addon, not the game."},
-{"name": "Mana God", "verdict": "reject", "repo": "nathanhoad/godot_dialogue_manager", "license": "MIT", "playable": "unknown", "reason": "All three candidates are Godot engine addons, none is the game."},
-{"name": "Mari0", "verdict": "reject", "repo": "Stabyourself/mari0-2", "license": "MIT", "playable": "needs-build", "reason": "Mari0 uses Nintendo's Super Mario characters and assets, and the candidates are a mod, a community edition and the LÖVE sequel, none of them a web page."},
-{"name": "Meowio", "verdict": "reject", "repo": "layton-brewer/Meowio", "license": "GPL-3.0", "playable": "unknown", "reason": "Candidates are an IoT bot framework and a video-streaming app fork, not a game."},
-{"name": "Mimic", "verdict": "reject", "repo": "reinderien/mimic", "license": "MIT", "playable": "unknown", "reason": "Candidates are a hardware agent project, a Unicode prank tool and a medical database code repo, not the game."},
-{"name": "Mindwave", "verdict": "reject", "repo": "robintibor/python-mindwave-mobile", "license": "MIT", "playable": "unknown", "reason": "Candidates are a Neurosky headset library, a machine-learning tutorial repo and a Laravel AI toolkit, not a game."},
-{"name": "Minecart", "verdict": "reject", "repo": "felipeochoa/minecart", "license": "MIT", "playable": "unknown", "reason": "Candidates are a PDF extraction library and two Minecraft mods or plugins, not the game."},
-{"name": "Money Rush", "verdict": "reject", "repo": "ZqinKing/MoneyRush", "license": "AGPL-3.0", "playable": "needs-server", "reason": "The only candidate is a stock-market monitoring dashboard, not the game."},
-{"name": "Murder", "verdict": "reject", "repo": "isadorasophia/murder", "license": "MIT", "playable": "unknown", "reason": "Candidates are a C# game engine, an LLM murder-mystery app and a Minecraft minigame plugin, not the listed game."},
-{"name": "Net.Attack", "verdict": "reject", "repo": "Jjschwartz/NetworkAttackSimulator", "license": "MIT", "playable": "unknown", "reason": "Candidates are security and AI research repos, not the game."},
-{"name": "Neverending Legacy", "verdict": "reject", "repo": "Stake2/NeverEnding_Legacy", "license": "MIT", "playable": "static", "reason": "Third-party archive of Orteil's game and its mods; the MIT license is the uploader's and the game's author never open-licensed it."},
-{"name": "Nextdoor", "verdict": "reject", "repo": "Nextdoor/ndscheduler", "license": "BSD-2-Clause", "playable": "unknown", "reason": "All three candidates are infrastructure libraries from the Nextdoor company, not a game."},
-{"name": "Nightclub Showdown", "verdict": "flag", "repo": "deepnight/ld41-nightclubShowdown", "license": "Apache-2.0", "playable": "needs-build", "reason": "This is the author's own Ludum Dare 41 entry under Apache-2.0 with art and music in the repo, but the README is empty and the browser version must be compiled from Haxe/Heaps (js.hxml, js.html); check that art/ and music/ are covered by the Apache license and whether redist/ already contains a built web version."},
-{"name": "Omega Layers", "verdict": "import", "repo": "veprogames/omega-layers", "license": "MIT", "playable": "static", "reason": "The author's own 2020 incremental web game, MIT licensed (root LICENSE, no README with asset exclusions) and runnable from index.html in the repo root."},
-{"name": "Öoo", "verdict": "reject", "repo": "makerspet/oomwoo", "license": "Apache-2.0", "playable": "unknown", "reason": "The only candidate is an open-source robot vacuum, not the game."},
-{"name": "Opposite Day", "verdict": "reject", "repo": "yuvipanda/opposite-day", "license": "BSD-3-Clause", "playable": "unknown", "reason": "The only candidate is a Python joke package, not the game."},
-{"name": "Phasma", "verdict": "reject", "repo": "christoskaramou/PhasmaEngine", "license": "MIT", "playable": "needs-build", "reason": "Candidates are a graphics engine, a browser-automation library and a GNURadio module, not the game."},
-{"name": "Pixel Shooter", "verdict": "reject", "repo": "ianramzy/pixel-shooter", "license": "MIT", "playable": "unknown", "reason": "Candidates are a personal Flash (SWF) game and a React Native app; neither is the listed game, and Flash does not run as a plain static page."},
-{"name": "Plonky", "verdict": "reject", "repo": "Plonky3/Plonky3", "license": "Apache-2.0", "playable": "unknown", "reason": "All three candidates are zero-knowledge proof libraries, not a game."},
-{"name": "Poly Track", "verdict": "reject", "repo": "pselamy/polymarket-insider-tracker", "license": "MIT", "playable": "needs-server", "reason": "Candidates are Polymarket analysis tools and a music-device firmware, not the racing game."},
-{"name": "Porklike", "verdict": "reject", "repo": "binji/porklike.gb", "license": "MIT", "playable": "needs-build", "reason": "It is a Game Boy port of someone else's game, and the README says all game content is owned by the original copyright holders."},
-{"name": "Portal 2D", "verdict": "reject", "repo": "Ri-Nai/Portal-2D", "license": "MIT", "playable": "static", "reason": "No candidate is the listed game: one is a student fan project built on Portal, Celeste and BanG Dream! It's MyGO!!!!!, the other an undescribed Rust/egui template repo."},
-{"name": "Porter", "verdict": "reject", "repo": "getporter/porter", "license": "Apache-2.0", "playable": "unknown", "reason": "Candidates are a Cloud Native packaging tool, an ML transpiler and a PHP data importer, not the game."},
-{"name": "Prison Escape", "verdict": "reject", "repo": "TiagoFar78/PrisonEscape", "license": "GPL-3.0", "playable": "needs-build", "reason": "Candidates are a Minecraft minigame plugin and a Python text adventure, not the listed game."},
-{"name": "Processor Tycoon", "verdict": "reject", "repo": "wmtorode/Processor-Tycoon-Custom-Technologies", "license": "GPL-3.0", "playable": "needs-build", "reason": "The only candidate is a mod for the commercial game, not the game itself."},
-{"name": "Prodigy (old version by Entrapta)", "verdict": "reject", "repo": "rejeep/prodigy.el", "license": "GPL-3.0", "playable": "unknown", "reason": "Prodigy is a proprietary commercial game, and the candidates (an Emacs package and a PyTorch optimizer) are unrelated."},
-{"name": "Prodigy (old version by MTKSIKM)", "verdict": "reject", "repo": "rejeep/prodigy.el", "license": "GPL-3.0", "playable": "unknown", "reason": "Prodigy is a proprietary commercial game, and the candidates (an Emacs package and a PyTorch optimizer) are unrelated."},
-{"name": "Pullfrog", "verdict": "reject", "repo": "pullfrog/pullfrog", "license": "MIT", "playable": "unknown", "reason": "The only candidate is a GitHub Actions bot repo, not the game."},
-{"name": "Puppet Master", "verdict": "reject", "repo": "HolisticCoders/master-of-puppets", "license": "MIT", "playable": "unknown", "reason": "The only candidate is a Maya auto-rigging tool, not the game."},
-{"name": "Recoil", "verdict": "reject", "repo": "facebookexperimental/Recoil", "license": "MIT", "playable": "unknown", "reason": "All three candidates are JavaScript or PHP libraries, not the shooter game."},
-{"name": "Red Handed", "verdict": "reject", "repo": "sjh9714/red-handed", "license": "MIT", "playable": "unknown", "reason": "The only candidate is an AI coding-session audit tool, not the game."},
-{"name": "Red vs. Blue", "verdict": "reject", "repo": "isilher/red-vs-blue", "license": "MIT", "playable": "needs-build", "reason": "Candidates are a React Native white-label demo and an undocumented Gradle project, not the game."},
-{"name": "Resizer", "verdict": "reject", "repo": "bamlab/react-native-image-resizer", "license": "MIT", "playable": "unknown", "reason": "Candidates are image-resizing developer tools, not the game."},
-{"name": "Retro Ping Pong", "verdict": "reject", "repo": "klokt-valg/retro-ping-pong-game", "license": "Unlicense", "playable": "static", "reason": "One candidate is a Google AI demo and the other a fan re-implementation of the Coolmath game, so neither is the original."},
-{"name": "Rodha", "verdict": "reject", "repo": "transprogrammer/rodhaj", "license": "Apache-2.0", "playable": "needs-server", "reason": "The only candidate is a Discord ModMail bot, not the game."},
-{"name": "Sandtris", "verdict": "reject", "repo": "thep1ckaxe91/Sandtris", "license": "MIT", "playable": "needs-build", "reason": "Candidates are an unrelated C++/SDL sand-Tetris and a MAKERbuino game; neither is the listed web game or runnable as a web page."},
-{"name": "Self", "verdict": "reject", "repo": "PKUFlyingPig/cs-self-learning", "license": "MIT", "playable": "unknown", "reason": "Candidates are a computer-science study guide and an LLM tutorial repo, not a game."},
-{"name": "Shift", "verdict": "reject", "repo": "alexjlockwood/ShapeShifter", "license": "Apache-2.0", "playable": "unknown", "reason": "Candidates are an SVG icon animation tool, a Laravel code generator and a video-recognition model repo, not the game."},
-{"name": "Shift 2", "verdict": "reject", "repo": "auto-shift/autoshiftv2", "license": "Apache-2.0", "playable": "unknown", "reason": "Candidates are an OpenShift infrastructure framework and an ML benchmark repo, not the game."},
-{"name": "Shift 3", "verdict": "reject", "repo": "BanCN-Re/Southside-3.0.0-ShiftRecode", "license": "MIT", "playable": "needs-build", "reason": "The only candidate is a Minecraft client, not the game."},
-{"name": "Shift at Midnight", "verdict": "reject", "repo": "aspnmy/XUnity.AutoTranslator_Shift-At-Midnight_zh-CN", "license": "Apache-2.0", "playable": "unknown", "reason": "The only candidate is a machine-translation plugin setup for the commercial game, not the game."},
-{"name": "Short Life", "verdict": "reject", "repo": "P1X-in/life-is-short", "license": "MIT", "playable": "needs-build", "reason": "The only candidate is a different Godot jam game called Life is Short."},
-{"name": "Side Effects", "verdict": "reject", "repo": "salsita/redux-side-effects", "license": "MIT", "playable": "unknown", "reason": "All three candidates are programming libraries, not a game."},
-{"name": "Skinwalker", "verdict": "reject", "repo": "skinwalker-ranch-insiders/MoDe", "license": "MIT", "playable": "unknown", "reason": "The only candidate is a video motion-detector app, not the game."},
-{"name": "Slipways", "verdict": "reject", "repo": "slipways-game/example-mods", "license": "MIT", "playable": "unknown", "reason": "The only candidate is the example-mods repo for the commercial game, not the game itself."},
-{"name": "Slow Roads", "verdict": "reject", "repo": "MatthewNader2/SlowRoads_SelfDriving_Agent", "license": "MIT", "playable": "needs-server", "reason": "The only candidate is a computer-vision bot that plays slowroads.io, not the game."},
-{"name": "Sniper v2", "verdict": "reject", "repo": "sea-sol/wallet-sniper-v2", "license": "MIT", "playable": "unknown", "reason": "The only candidate is a crypto wallet script, not the game."},
-{"name": "Solstice", "verdict": "reject", "repo": "SamG-Coder/solstice", "license": "MIT", "playable": "needs-build", "reason": "Candidates are a WebGPU renderer demo and an Xbox exploit loader, not the game."},
-{"name": "Space Waves", "verdict": "reject", "repo": "kpetras/WaveSpace", "license": "GPL-3.0", "playable": "unknown", "reason": "The only candidate is a neuroscience Python toolbox, not the game."},
-{"name": "Spiral Roll", "verdict": "reject", "repo": "eray-kurtulus/Spiral-Roll-Demo", "license": "GPL-3.0", "playable": "needs-build", "reason": "The only candidate is a Unity demo inspired by the mobile game, i.e. a clone that also needs a Unity build."},
-{"name": "Sprinter", "verdict": "reject", "repo": "nicklockwood/Sprinter", "license": "MIT", "playable": "unknown", "reason": "All three candidates are developer libraries, not the running game."},
-{"name": "Stacktris", "verdict": "reject", "repo": "landaverdend/stacktris", "license": "MIT", "playable": "needs-server", "reason": "The only candidate is a real-money multiplayer betting game needing a Node/WebSocket backend, not the listed casual game."},
-{"name": "Stickman Duel", "verdict": "reject", "repo": "ChaoticEnderman/SupremeDuelistStickmanClone", "license": "GPL-3.0", "playable": "needs-build", "reason": "The only candidate is a work-in-progress Godot clone of Supreme Duelist Stickman."},
-{"name": "Supercold", "verdict": "import", "repo": "import-this/supercold", "license": "BSD-3-Clause", "playable": "static", "reason": "The author's own HTML5 game; the README states it is released under the BSD 3-Clause License and it runs from index.html (live on GitHub Pages)."},
-{"name": "Supreme Duelist", "verdict": "reject", "repo": "ChaoticEnderman/SupremeDuelistStickmanClone", "license": "GPL-3.0", "playable": "needs-build", "reason": "The only candidate is a fan-made Godot clone of the mobile game Supreme Duelist Stickman, not the original."},
-{"name": "Switch", "verdict": "reject", "repo": "farion1231/cc-switch", "license": "MIT", "playable": "unknown", "reason": "Candidates are desktop utilities (CC Switch, SwitchHosts, SwitchyOmega), not the game."},
-{"name": "Switchblade", "verdict": "reject", "repo": "proactiveRISK/switchblade", "license": "GPL-3.0", "playable": "unknown", "reason": "The only candidate is a DoS testing tool collection, not the game."},
-{"name": "Swordfight", "verdict": "reject", "repo": "MarkusSecundus/PhysicsSwordfight", "license": "MIT", "playable": "needs-build", "reason": "Candidates are a Clojure chess engine, a Unity swordfighting prototype with a different name and a PocketMine plugin, not the listed game."},
-{"name": "Tag", "verdict": "reject", "repo": "TagStudioDev/TagStudio", "license": "GPL-3.0", "playable": "unknown", "reason": "Candidates are a photo organizer, an RPA tool and a music tag editor, not the game."},
-{"name": "Tag (coolmathgames)", "verdict": "reject", "repo": "TagStudioDev/TagStudio", "license": "GPL-3.0", "playable": "unknown", "reason": "Candidates are a photo organizer, an RPA tool and a music tag editor, not the game."},
-{"name": "Tall.io", "verdict": "reject", "repo": "TallerWebSolutions/tallerwebsolutions.github.io", "license": "MIT", "playable": "unknown", "reason": "Candidates are an agency website and IoT workshop repos, not the game."},
-{"name": "Terra", "verdict": "reject", "repo": "GoogleCloudPlatform/terraformer", "license": "Apache-2.0", "playable": "unknown", "reason": "All three candidates are Terraform infrastructure tools, not the game."},
-{"name": "The Dude", "verdict": "reject", "repo": "german77/TheDudeToHuman", "license": "GPL-3.0", "playable": "unknown", "reason": "Candidates are a Raspberry Pi library kit, a MikroTik exporter and a Hot Dogs, Horseshoes & Hand Grenades mod, not the game."},
-{"name": "The Visitor", "verdict": "reject", "repo": "benhar-dev/codingbytes-oop-the-visitor-pattern", "license": "MIT", "playable": "unknown", "reason": "The only candidate is a TwinCAT visitor-pattern tutorial, not the game."},
-{"name": "They Are Coming", "verdict": "reject", "repo": "mert-erdem/they-are-coming-clone", "license": "MIT", "playable": "needs-build", "reason": "The only candidate is a Unity clone of the hyper-casual mobile game."},
-{"name": "Thwack", "verdict": "reject", "repo": "donavon/thwack", "license": "MIT", "playable": "unknown", "reason": "Candidates are a data-fetching library and a Rust CLI tool, not the game."},
-{"name": "Tower Blocks", "verdict": "reject", "repo": "DavidKk/tower-blocks", "license": "MIT", "playable": "needs-build", "reason": "Candidates are a personal three.js learning project and a Tower Bloxx layout solver; neither is the original listed game."},
-{"name": "Tower Wizard", "verdict": "reject", "repo": "FwozenTone/prime-tower-wizard", "license": "GPL-3.0", "playable": "unknown", "reason": "The only candidate is a 3D-printer prime-tower generator, not the game."},
-{"name": "Trace", "verdict": "reject", "repo": "soruly/trace.moe", "license": "MIT", "playable": "needs-server", "reason": "Candidates are the Traceur JavaScript compiler, magic-trace and trace.moe, not the Coolmath escape game."},
-{"name": "Underneath", "verdict": "reject", "repo": "perliedman/leaflet-underneath", "license": "ISC", "playable": "unknown", "reason": "Candidates are mapping, I2C and Scala developer repos, not the game."},
-{"name": "Unitres Dreams", "verdict": "flag", "repo": "UnlimitedTrees/UNITRES-Dreams", "license": "Apache-2.0", "playable": "needs-build", "reason": "This is the author's own game under Apache-2.0, but the repo holds Construct 2 project sources (proprietary editor needed to export a web build) and the README credits many third-party composers, artists and plugins without stating their license terms; check those, and that the art does not include Sega's Sonic characters, before importing."},
-{"name": "Untime", "verdict": "reject", "repo": "fkiwy/unTimely_Catalog_explorer", "license": "MIT", "playable": "unknown", "reason": "Candidates are an astronomy catalog tool and a Grafana plugin, not the game."},
-{"name": "UZG", "verdict": "reject", "repo": "mercenaruss/uzg-firmware", "license": "GPL-3.0", "playable": "unknown", "reason": "Candidates are ZigStar Zigbee adapter firmware and a Kodi addon, not the game."},
-{"name": "Villager", "verdict": "reject", "repo": "Iapetus-11/Villager-Bot", "license": "MIT", "playable": "needs-server", "reason": "Candidates are Minecraft mods and bots and a security-AI framework, not the game."},
-{"name": "Vortex", "verdict": "reject", "repo": "vortex-data/vortex", "license": "Apache-2.0", "playable": "unknown", "reason": "Candidates are a columnar data format, a RISC-V GPGPU project and a SwiftUI particle library, not the game."},
-{"name": "Wave Run", "verdict": "reject", "repo": "A7bari/RunWave", "license": "Apache-2.0", "playable": "needs-server", "reason": "Candidates are a Go code-execution service and WaveMaker runtime libraries, not the game."},
-{"name": "Zombie Rush", "verdict": "reject", "repo": "Kohana55/ZombieRush", "license": "CC0-1.0", "playable": "needs-build", "reason": "The only candidate is a small C# game-development study project with nothing showing it is the listed game."}
+ {
+  "name": "Highway Racer",
+  "verdict": "reject",
+  "repo": "jeffrypaul37/Highway-Racer",
+  "license": "Apache-2.0",
+  "playable": "needs-build",
+  "reason": "The only candidate is a Unity Android project, not the browser game Highway Racer."
+ },
+ {
+  "name": "Hooked",
+  "verdict": "reject",
+  "repo": "odavid/typeorm-transactional-cls-hooked",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "All three candidates are JavaScript or React libraries, none is a game."
+ },
+ {
+  "name": "Idle Breakout",
+  "verdict": "flag",
+  "repo": "SoBloxsy/idle-breakout",
+  "license": "MIT",
+  "playable": "static",
+  "reason": "Repo holds what looks like the real game's GameMaker HTML5 export plus a save-code generator, but the README never claims authorship and the MIT license belongs to the uploader; confirm that SoBloxsy is the game's original author (it reads like a re-host) and only import if so."
+ },
+ {
+  "name": "Idle Football Manager",
+  "verdict": "import",
+  "repo": "veprogames/idle-football-manager",
+  "license": "MIT",
+  "playable": "static",
+  "reason": "The author's own 2021 incremental web game, MIT licensed (root LICENSE, README has no asset exclusions) and runnable from index.html in the repo root.",
+  "importedAs": "idle-football-manager"
+ },
+ {
+  "name": "Ink Game",
+  "verdict": "reject",
+  "repo": "caoxing9/inkwave-game",
+  "license": "MIT",
+  "playable": "needs-server",
+  "reason": "No candidate is the listed game: one is a blockchain smart-contract tool and the other a Splatoon-style browser re-creation that needs a server."
+ },
+ {
+  "name": "Intellisphere",
+  "verdict": "reject",
+  "repo": "VIJAYAPANDIANT/intellisphere",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is an enterprise decision-intelligence platform, not a game."
+ },
+ {
+  "name": "Islander",
+  "verdict": "reject",
+  "repo": "Genentech/Islander",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a cell-biology research repo and a macOS menu-bar utility, not a game."
+ },
+ {
+  "name": "Leader Strike",
+  "verdict": "reject",
+  "repo": "toppev/StrikeLeaderboards",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is a Minecraft Spigot plugin addon, not the game."
+ },
+ {
+  "name": "Mana God",
+  "verdict": "reject",
+  "repo": "nathanhoad/godot_dialogue_manager",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "All three candidates are Godot engine addons, none is the game."
+ },
+ {
+  "name": "Mari0",
+  "verdict": "reject",
+  "repo": "Stabyourself/mari0-2",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Mari0 uses Nintendo's Super Mario characters and assets, and the candidates are a mod, a community edition and the LÖVE sequel, none of them a web page."
+ },
+ {
+  "name": "Meowio",
+  "verdict": "reject",
+  "repo": "layton-brewer/Meowio",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Candidates are an IoT bot framework and a video-streaming app fork, not a game."
+ },
+ {
+  "name": "Mimic",
+  "verdict": "reject",
+  "repo": "reinderien/mimic",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a hardware agent project, a Unicode prank tool and a medical database code repo, not the game."
+ },
+ {
+  "name": "Mindwave",
+  "verdict": "reject",
+  "repo": "robintibor/python-mindwave-mobile",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a Neurosky headset library, a machine-learning tutorial repo and a Laravel AI toolkit, not a game."
+ },
+ {
+  "name": "Minecart",
+  "verdict": "reject",
+  "repo": "felipeochoa/minecart",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a PDF extraction library and two Minecraft mods or plugins, not the game."
+ },
+ {
+  "name": "Money Rush",
+  "verdict": "reject",
+  "repo": "ZqinKing/MoneyRush",
+  "license": "AGPL-3.0",
+  "playable": "needs-server",
+  "reason": "The only candidate is a stock-market monitoring dashboard, not the game."
+ },
+ {
+  "name": "Murder",
+  "verdict": "reject",
+  "repo": "isadorasophia/murder",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a C# game engine, an LLM murder-mystery app and a Minecraft minigame plugin, not the listed game."
+ },
+ {
+  "name": "Net.Attack",
+  "verdict": "reject",
+  "repo": "Jjschwartz/NetworkAttackSimulator",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are security and AI research repos, not the game."
+ },
+ {
+  "name": "Neverending Legacy",
+  "verdict": "reject",
+  "repo": "Stake2/NeverEnding_Legacy",
+  "license": "MIT",
+  "playable": "static",
+  "reason": "Third-party archive of Orteil's game and its mods; the MIT license is the uploader's and the game's author never open-licensed it."
+ },
+ {
+  "name": "Nextdoor",
+  "verdict": "reject",
+  "repo": "Nextdoor/ndscheduler",
+  "license": "BSD-2-Clause",
+  "playable": "unknown",
+  "reason": "All three candidates are infrastructure libraries from the Nextdoor company, not a game."
+ },
+ {
+  "name": "Nightclub Showdown",
+  "verdict": "flag",
+  "repo": "deepnight/ld41-nightclubShowdown",
+  "license": "Apache-2.0",
+  "playable": "needs-build",
+  "reason": "This is the author's own Ludum Dare 41 entry under Apache-2.0 with art and music in the repo, but the README is empty and the browser version must be compiled from Haxe/Heaps (js.hxml, js.html); check that art/ and music/ are covered by the Apache license and whether redist/ already contains a built web version."
+ },
+ {
+  "name": "Omega Layers",
+  "verdict": "import",
+  "repo": "veprogames/omega-layers",
+  "license": "MIT",
+  "playable": "static",
+  "reason": "The author's own 2020 incremental web game, MIT licensed (root LICENSE, no README with asset exclusions) and runnable from index.html in the repo root.",
+  "importedAs": "omega-layers"
+ },
+ {
+  "name": "Öoo",
+  "verdict": "reject",
+  "repo": "makerspet/oomwoo",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "The only candidate is an open-source robot vacuum, not the game."
+ },
+ {
+  "name": "Opposite Day",
+  "verdict": "reject",
+  "repo": "yuvipanda/opposite-day",
+  "license": "BSD-3-Clause",
+  "playable": "unknown",
+  "reason": "The only candidate is a Python joke package, not the game."
+ },
+ {
+  "name": "Phasma",
+  "verdict": "reject",
+  "repo": "christoskaramou/PhasmaEngine",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Candidates are a graphics engine, a browser-automation library and a GNURadio module, not the game."
+ },
+ {
+  "name": "Pixel Shooter",
+  "verdict": "reject",
+  "repo": "ianramzy/pixel-shooter",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a personal Flash (SWF) game and a React Native app; neither is the listed game, and Flash does not run as a plain static page."
+ },
+ {
+  "name": "Plonky",
+  "verdict": "reject",
+  "repo": "Plonky3/Plonky3",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "All three candidates are zero-knowledge proof libraries, not a game."
+ },
+ {
+  "name": "Poly Track",
+  "verdict": "reject",
+  "repo": "pselamy/polymarket-insider-tracker",
+  "license": "MIT",
+  "playable": "needs-server",
+  "reason": "Candidates are Polymarket analysis tools and a music-device firmware, not the racing game."
+ },
+ {
+  "name": "Porklike",
+  "verdict": "reject",
+  "repo": "binji/porklike.gb",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "It is a Game Boy port of someone else's game, and the README says all game content is owned by the original copyright holders."
+ },
+ {
+  "name": "Portal 2D",
+  "verdict": "reject",
+  "repo": "Ri-Nai/Portal-2D",
+  "license": "MIT",
+  "playable": "static",
+  "reason": "No candidate is the listed game: one is a student fan project built on Portal, Celeste and BanG Dream! It's MyGO!!!!!, the other an undescribed Rust/egui template repo."
+ },
+ {
+  "name": "Porter",
+  "verdict": "reject",
+  "repo": "getporter/porter",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "Candidates are a Cloud Native packaging tool, an ML transpiler and a PHP data importer, not the game."
+ },
+ {
+  "name": "Prison Escape",
+  "verdict": "reject",
+  "repo": "TiagoFar78/PrisonEscape",
+  "license": "GPL-3.0",
+  "playable": "needs-build",
+  "reason": "Candidates are a Minecraft minigame plugin and a Python text adventure, not the listed game."
+ },
+ {
+  "name": "Processor Tycoon",
+  "verdict": "reject",
+  "repo": "wmtorode/Processor-Tycoon-Custom-Technologies",
+  "license": "GPL-3.0",
+  "playable": "needs-build",
+  "reason": "The only candidate is a mod for the commercial game, not the game itself."
+ },
+ {
+  "name": "Prodigy (old version by Entrapta)",
+  "verdict": "reject",
+  "repo": "rejeep/prodigy.el",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Prodigy is a proprietary commercial game, and the candidates (an Emacs package and a PyTorch optimizer) are unrelated."
+ },
+ {
+  "name": "Prodigy (old version by MTKSIKM)",
+  "verdict": "reject",
+  "repo": "rejeep/prodigy.el",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Prodigy is a proprietary commercial game, and the candidates (an Emacs package and a PyTorch optimizer) are unrelated."
+ },
+ {
+  "name": "Pullfrog",
+  "verdict": "reject",
+  "repo": "pullfrog/pullfrog",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is a GitHub Actions bot repo, not the game."
+ },
+ {
+  "name": "Puppet Master",
+  "verdict": "reject",
+  "repo": "HolisticCoders/master-of-puppets",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is a Maya auto-rigging tool, not the game."
+ },
+ {
+  "name": "Recoil",
+  "verdict": "reject",
+  "repo": "facebookexperimental/Recoil",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "All three candidates are JavaScript or PHP libraries, not the shooter game."
+ },
+ {
+  "name": "Red Handed",
+  "verdict": "reject",
+  "repo": "sjh9714/red-handed",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is an AI coding-session audit tool, not the game."
+ },
+ {
+  "name": "Red vs. Blue",
+  "verdict": "reject",
+  "repo": "isilher/red-vs-blue",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Candidates are a React Native white-label demo and an undocumented Gradle project, not the game."
+ },
+ {
+  "name": "Resizer",
+  "verdict": "reject",
+  "repo": "bamlab/react-native-image-resizer",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are image-resizing developer tools, not the game."
+ },
+ {
+  "name": "Retro Ping Pong",
+  "verdict": "reject",
+  "repo": "klokt-valg/retro-ping-pong-game",
+  "license": "Unlicense",
+  "playable": "static",
+  "reason": "One candidate is a Google AI demo and the other a fan re-implementation of the Coolmath game, so neither is the original."
+ },
+ {
+  "name": "Rodha",
+  "verdict": "reject",
+  "repo": "transprogrammer/rodhaj",
+  "license": "Apache-2.0",
+  "playable": "needs-server",
+  "reason": "The only candidate is a Discord ModMail bot, not the game."
+ },
+ {
+  "name": "Sandtris",
+  "verdict": "reject",
+  "repo": "thep1ckaxe91/Sandtris",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Candidates are an unrelated C++/SDL sand-Tetris and a MAKERbuino game; neither is the listed web game or runnable as a web page."
+ },
+ {
+  "name": "Self",
+  "verdict": "reject",
+  "repo": "PKUFlyingPig/cs-self-learning",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a computer-science study guide and an LLM tutorial repo, not a game."
+ },
+ {
+  "name": "Shift",
+  "verdict": "reject",
+  "repo": "alexjlockwood/ShapeShifter",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "Candidates are an SVG icon animation tool, a Laravel code generator and a video-recognition model repo, not the game."
+ },
+ {
+  "name": "Shift 2",
+  "verdict": "reject",
+  "repo": "auto-shift/autoshiftv2",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "Candidates are an OpenShift infrastructure framework and an ML benchmark repo, not the game."
+ },
+ {
+  "name": "Shift 3",
+  "verdict": "reject",
+  "repo": "BanCN-Re/Southside-3.0.0-ShiftRecode",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "The only candidate is a Minecraft client, not the game."
+ },
+ {
+  "name": "Shift at Midnight",
+  "verdict": "reject",
+  "repo": "aspnmy/XUnity.AutoTranslator_Shift-At-Midnight_zh-CN",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "The only candidate is a machine-translation plugin setup for the commercial game, not the game."
+ },
+ {
+  "name": "Short Life",
+  "verdict": "reject",
+  "repo": "P1X-in/life-is-short",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "The only candidate is a different Godot jam game called Life is Short."
+ },
+ {
+  "name": "Side Effects",
+  "verdict": "reject",
+  "repo": "salsita/redux-side-effects",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "All three candidates are programming libraries, not a game."
+ },
+ {
+  "name": "Skinwalker",
+  "verdict": "reject",
+  "repo": "skinwalker-ranch-insiders/MoDe",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is a video motion-detector app, not the game."
+ },
+ {
+  "name": "Slipways",
+  "verdict": "reject",
+  "repo": "slipways-game/example-mods",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is the example-mods repo for the commercial game, not the game itself."
+ },
+ {
+  "name": "Slow Roads",
+  "verdict": "reject",
+  "repo": "MatthewNader2/SlowRoads_SelfDriving_Agent",
+  "license": "MIT",
+  "playable": "needs-server",
+  "reason": "The only candidate is a computer-vision bot that plays slowroads.io, not the game."
+ },
+ {
+  "name": "Sniper v2",
+  "verdict": "reject",
+  "repo": "sea-sol/wallet-sniper-v2",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is a crypto wallet script, not the game."
+ },
+ {
+  "name": "Solstice",
+  "verdict": "reject",
+  "repo": "SamG-Coder/solstice",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Candidates are a WebGPU renderer demo and an Xbox exploit loader, not the game."
+ },
+ {
+  "name": "Space Waves",
+  "verdict": "reject",
+  "repo": "kpetras/WaveSpace",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "The only candidate is a neuroscience Python toolbox, not the game."
+ },
+ {
+  "name": "Spiral Roll",
+  "verdict": "reject",
+  "repo": "eray-kurtulus/Spiral-Roll-Demo",
+  "license": "GPL-3.0",
+  "playable": "needs-build",
+  "reason": "The only candidate is a Unity demo inspired by the mobile game, i.e. a clone that also needs a Unity build."
+ },
+ {
+  "name": "Sprinter",
+  "verdict": "reject",
+  "repo": "nicklockwood/Sprinter",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "All three candidates are developer libraries, not the running game."
+ },
+ {
+  "name": "Stacktris",
+  "verdict": "reject",
+  "repo": "landaverdend/stacktris",
+  "license": "MIT",
+  "playable": "needs-server",
+  "reason": "The only candidate is a real-money multiplayer betting game needing a Node/WebSocket backend, not the listed casual game."
+ },
+ {
+  "name": "Stickman Duel",
+  "verdict": "reject",
+  "repo": "ChaoticEnderman/SupremeDuelistStickmanClone",
+  "license": "GPL-3.0",
+  "playable": "needs-build",
+  "reason": "The only candidate is a work-in-progress Godot clone of Supreme Duelist Stickman."
+ },
+ {
+  "name": "Supercold",
+  "verdict": "flag",
+  "repo": "import-this/supercold",
+  "license": "BSD-3-Clause",
+  "playable": "static",
+  "reason": "Supervisor review: the repo ships audio/superhot.mp3, which looks like a clip from SUPERHOT, and the name is a SUPERHOT parody. Check the audio source before importing."
+ },
+ {
+  "name": "Supreme Duelist",
+  "verdict": "reject",
+  "repo": "ChaoticEnderman/SupremeDuelistStickmanClone",
+  "license": "GPL-3.0",
+  "playable": "needs-build",
+  "reason": "The only candidate is a fan-made Godot clone of the mobile game Supreme Duelist Stickman, not the original."
+ },
+ {
+  "name": "Switch",
+  "verdict": "reject",
+  "repo": "farion1231/cc-switch",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are desktop utilities (CC Switch, SwitchHosts, SwitchyOmega), not the game."
+ },
+ {
+  "name": "Switchblade",
+  "verdict": "reject",
+  "repo": "proactiveRISK/switchblade",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "The only candidate is a DoS testing tool collection, not the game."
+ },
+ {
+  "name": "Swordfight",
+  "verdict": "reject",
+  "repo": "MarkusSecundus/PhysicsSwordfight",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Candidates are a Clojure chess engine, a Unity swordfighting prototype with a different name and a PocketMine plugin, not the listed game."
+ },
+ {
+  "name": "Tag",
+  "verdict": "reject",
+  "repo": "TagStudioDev/TagStudio",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Candidates are a photo organizer, an RPA tool and a music tag editor, not the game."
+ },
+ {
+  "name": "Tag (coolmathgames)",
+  "verdict": "reject",
+  "repo": "TagStudioDev/TagStudio",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Candidates are a photo organizer, an RPA tool and a music tag editor, not the game."
+ },
+ {
+  "name": "Tall.io",
+  "verdict": "reject",
+  "repo": "TallerWebSolutions/tallerwebsolutions.github.io",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are an agency website and IoT workshop repos, not the game."
+ },
+ {
+  "name": "Terra",
+  "verdict": "reject",
+  "repo": "GoogleCloudPlatform/terraformer",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "All three candidates are Terraform infrastructure tools, not the game."
+ },
+ {
+  "name": "The Dude",
+  "verdict": "reject",
+  "repo": "german77/TheDudeToHuman",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Candidates are a Raspberry Pi library kit, a MikroTik exporter and a Hot Dogs, Horseshoes & Hand Grenades mod, not the game."
+ },
+ {
+  "name": "The Visitor",
+  "verdict": "reject",
+  "repo": "benhar-dev/codingbytes-oop-the-visitor-pattern",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "The only candidate is a TwinCAT visitor-pattern tutorial, not the game."
+ },
+ {
+  "name": "They Are Coming",
+  "verdict": "reject",
+  "repo": "mert-erdem/they-are-coming-clone",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "The only candidate is a Unity clone of the hyper-casual mobile game."
+ },
+ {
+  "name": "Thwack",
+  "verdict": "reject",
+  "repo": "donavon/thwack",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are a data-fetching library and a Rust CLI tool, not the game."
+ },
+ {
+  "name": "Tower Blocks",
+  "verdict": "reject",
+  "repo": "DavidKk/tower-blocks",
+  "license": "MIT",
+  "playable": "needs-build",
+  "reason": "Candidates are a personal three.js learning project and a Tower Bloxx layout solver; neither is the original listed game."
+ },
+ {
+  "name": "Tower Wizard",
+  "verdict": "reject",
+  "repo": "FwozenTone/prime-tower-wizard",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "The only candidate is a 3D-printer prime-tower generator, not the game."
+ },
+ {
+  "name": "Trace",
+  "verdict": "reject",
+  "repo": "soruly/trace.moe",
+  "license": "MIT",
+  "playable": "needs-server",
+  "reason": "Candidates are the Traceur JavaScript compiler, magic-trace and trace.moe, not the Coolmath escape game."
+ },
+ {
+  "name": "Underneath",
+  "verdict": "reject",
+  "repo": "perliedman/leaflet-underneath",
+  "license": "ISC",
+  "playable": "unknown",
+  "reason": "Candidates are mapping, I2C and Scala developer repos, not the game."
+ },
+ {
+  "name": "Unitres Dreams",
+  "verdict": "flag",
+  "repo": "UnlimitedTrees/UNITRES-Dreams",
+  "license": "Apache-2.0",
+  "playable": "needs-build",
+  "reason": "This is the author's own game under Apache-2.0, but the repo holds Construct 2 project sources (proprietary editor needed to export a web build) and the README credits many third-party composers, artists and plugins without stating their license terms; check those, and that the art does not include Sega's Sonic characters, before importing."
+ },
+ {
+  "name": "Untime",
+  "verdict": "reject",
+  "repo": "fkiwy/unTimely_Catalog_explorer",
+  "license": "MIT",
+  "playable": "unknown",
+  "reason": "Candidates are an astronomy catalog tool and a Grafana plugin, not the game."
+ },
+ {
+  "name": "UZG",
+  "verdict": "reject",
+  "repo": "mercenaruss/uzg-firmware",
+  "license": "GPL-3.0",
+  "playable": "unknown",
+  "reason": "Candidates are ZigStar Zigbee adapter firmware and a Kodi addon, not the game."
+ },
+ {
+  "name": "Villager",
+  "verdict": "reject",
+  "repo": "Iapetus-11/Villager-Bot",
+  "license": "MIT",
+  "playable": "needs-server",
+  "reason": "Candidates are Minecraft mods and bots and a security-AI framework, not the game."
+ },
+ {
+  "name": "Vortex",
+  "verdict": "reject",
+  "repo": "vortex-data/vortex",
+  "license": "Apache-2.0",
+  "playable": "unknown",
+  "reason": "Candidates are a columnar data format, a RISC-V GPGPU project and a SwiftUI particle library, not the game."
+ },
+ {
+  "name": "Wave Run",
+  "verdict": "reject",
+  "repo": "A7bari/RunWave",
+  "license": "Apache-2.0",
+  "playable": "needs-server",
+  "reason": "Candidates are a Go code-execution service and WaveMaker runtime libraries, not the game."
+ },
+ {
+  "name": "Zombie Rush",
+  "verdict": "reject",
+  "repo": "Kohana55/ZombieRush",
+  "license": "CC0-1.0",
+  "playable": "needs-build",
+  "reason": "The only candidate is a small C# game-development study project with nothing showing it is the listed game."
+ }
 ]
