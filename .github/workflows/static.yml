@@ -61,6 +61,7 @@ jobs:
             /granny/
             /geometry-dash/
             /assets/arcade/
+            !/assets/arcade/ports/
             /files/drive-mad/
             /files/slope/
             /files/run3/

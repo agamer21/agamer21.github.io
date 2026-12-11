@@ -240,7 +240,7 @@ byId('start').onclick = () => {
       reset(error.message);
     }
   }, { once: true });
-  game.src = '/assets/arcade/ports/gang-beasts/?remote-play=1&v=join-confirm-3';
+  game.src = '/ports/gang-beasts/?remote-play=1&v=join-confirm-3';
 };
 
 function sendKeys() {
