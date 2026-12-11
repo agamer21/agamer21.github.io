@@ -1,7 +1,7 @@
 // Task queue + runner. A task is a delegated prompt that runs in its own worktree.
 import fs from 'node:fs';
 import { read, update, addLedger, logPath, loadConfig, pidAlive } from './state.mjs';
-import { runPrompt } from './oc.mjs';
+import { runPrompt, createSession } from './oc.mjs';
 import { getModels, pickModel, coolDown, providerOf } from './models.mjs';
 import { getUsage } from './usage.mjs';
 import { ensureWorktree, finalize } from './worktree.mjs';
@@ -20,12 +20,12 @@ Rules:
 Task:
 `;
 
-export function enqueue({ title, prompt, difficulty = 'normal', priority = 'normal', base, model, kind = 'dev', dependsOn = [] }) {
+export function enqueue({ title, prompt, difficulty = 'normal', priority = 'normal', base, model, kind = 'dev', dependsOn = [], paths = [] }) {
   if (!title || !prompt) throw new Error('title and prompt are required');
   return update(s => {
     const id = 't' + String(s.nextId++).padStart(4, '0');
     const task = { id, title, prompt, difficulty, priority, base: base || loadConfig().defaultBase, forceModel: model || null,
-      kind, dependsOn, status: 'queued', createdAt: Date.now(), attempts: [], tokens: 0, cost: 0, sessionID: null };
+      kind, dependsOn, paths, status: 'queued', createdAt: Date.now(), attempts: [], tokens: 0, cost: 0, sessionID: null };
     s.tasks.push(task);
     return task;
   });
@@ -93,6 +93,15 @@ export async function runTask(id) {
     const { dir, branch } = await ensureWorktree(task);
     setTask(id, { worktree: dir, branch });
     const models = await getModels();
+    if (!get(id).sessionID) {
+      const sid = await createSession(dir, `orch ${id}: ${task.title}`);
+      setTask(id, { sessionID: sid, promptSent: false });
+      note(`session ${sid} pinned to ${dir}`);
+    }
+    // Guard: every file path a tool touches must be inside the worktree.
+    const inside = (p) => { const a = String(p).replace(/\\/g, '/').toLowerCase(), w = dir.replace(/\\/g, '/').toLowerCase();
+      return !/^([a-z]:\/|\/)/.test(a) || a.startsWith(w) || a.includes('/temp/') || a.includes('/tmp/'); };
+    let escaped = null;
     const tried = [];
     let text = '';
     for (let round = 0; round < 6; round++) {
@@ -103,17 +112,19 @@ export async function runTask(id) {
       const cur = get(id);
       note(`round ${round + 1}: ${pick.model} (${pick.tier}), Go allowance peak ${usage.peak}% [${usage.source}]`);
       let tokens = 0, cost = 0, limitHit = false, errText = '';
-      const prompt = cur.sessionID
+      const prompt = cur.promptSent
         ? 'Continue the task from where you stopped. If it is complete, commit and give the final summary.'
         : PREAMBLE + task.prompt;
+      setTask(id, { promptSent: true });
       const res = await runPrompt({
         cwd: dir, model: pick.model, prompt, sessionID: cur.sessionID, title: `orch ${id}: ${task.title}`,
         timeoutMs: cfg.taskTimeoutMinutes * 60e3,
         onEvent: (ev) => {
           log.write(JSON.stringify(ev) + '\n');
           if (ev.type === 'spawned') setTask(id, { pid: ev.pid, model: pick.model, tier: pick.tier });
-          if (ev.sessionID && !get(id).sessionID) setTask(id, { sessionID: ev.sessionID });
           if (ev.type === 'text' && ev.part?.text) text = ev.part.text;
+          const inp = ev.part?.state?.input;
+          if (inp) for (const k of ['path', 'filePath', 'file', 'directory', 'workdir', 'cwd']) if (inp[k] && !inside(inp[k])) escaped ||= `${ev.part.tool} ${k}=${inp[k]}`;
           if (ev.type === 'step_finish' && ev.part?.tokens) {
             const t = ev.part.tokens; const n = (t.input || 0) + (t.output || 0) + (t.reasoning || 0);
             tokens += n; cost += ev.part.cost || 0;
@@ -126,6 +137,7 @@ export async function runTask(id) {
       setTask(id, { tokens: (t2.tokens || 0) + tokens, cost: (t2.cost || 0) + cost,
         attempts: [...t2.attempts, { model: pick.model, tier: pick.tier, tokens, code: res.code, timedOut: res.timedOut, at: Date.now() }] });
       if (get(id).status === 'cancelled') { note('cancelled'); return; }
+      if (escaped) throw new Error(`A tool used a path outside the worktree (${escaped}). Check the main checkout before merging anything.`);
       if (!limitHit && LIMIT_RE.test(res.stderr)) limitHit = true;
       if (limitHit) {
         coolDown(pick.model, cfg.guard.limitCooldownMinutes);

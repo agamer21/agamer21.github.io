@@ -20,6 +20,7 @@ const TOOLS = [
       title: str('Short task title'), prompt: str('Self-contained instructions. Name exact files and line ranges to keep tokens low.'),
       difficulty: { type: 'string', enum: ['trivial', 'easy', 'normal', 'hard', 'critical'] }, priority: { type: 'string', enum: ['high', 'normal', 'low'] },
       base: str('Branch to start from (default main)'), model: str('Optional exact model id to prefer'), dependsOn: { type: 'array', items: { type: 'string' } },
+      paths: { type: 'array', items: { type: 'string' }, description: 'Extra sparse-checkout paths the task needs from files/ or assets/arcade/ports/ (those are skipped by default to keep worktrees small), e.g. "/files/games/hextris/"' },
       start: { type: 'boolean', description: 'Start the worker now (default true)' } } } },
   { name: 'orch_list', description: 'List tasks (optionally by status: queued, running, waiting, review, done, failed, cancelled).', inputSchema: { type: 'object', properties: { status: str('Filter') } } },
   { name: 'orch_task', description: 'Task detail: summary, diff stat, attempts, tokens and the last log lines.', inputSchema: { type: 'object', required: ['id'], properties: { id: str('Task id'), lines: { type: 'number' } } } },

@@ -14,8 +14,15 @@ export async function ensureWorktree(task) {
   fs.mkdirSync(cfg.worktreeRoot, { recursive: true });
   const base = task.base || cfg.defaultBase;
   const exists = (await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`])).code === 0;
-  const r = exists ? await git(['worktree', 'add', dir, branch]) : await git(['worktree', 'add', '-b', branch, dir, base]);
+  // Check out without files first, then apply a sparse pattern: the repo is ~3.9 GB, mostly game
+  // payloads in files/ and assets/arcade/ports/. Tasks list any of those they need in task.paths.
+  const r = exists ? await git(['worktree', 'add', '--no-checkout', dir, branch]) : await git(['worktree', 'add', '--no-checkout', '-b', branch, dir, base]);
   if (r.code !== 0) throw new Error('git worktree add failed: ' + (r.stderr || r.stdout).slice(0, 400));
+  const patterns = ['/*', ...(cfg.sparseExclude || []).map(p => '!' + p), ...(task.paths || [])];
+  const sp = await git(['sparse-checkout', 'set', '--no-cone', ...patterns], dir);
+  if (sp.code !== 0) throw new Error('sparse-checkout failed: ' + sp.stderr.slice(0, 300));
+  const co = await git(['checkout', branch], dir);
+  if (co.code !== 0) throw new Error('checkout failed: ' + co.stderr.slice(0, 300));
   // Per-worktree OpenCode permissions: no push, no network, nothing outside the worktree.
   fs.writeFileSync(path.join(dir, 'opencode.jsonc'), JSON.stringify({ $schema: 'https://opencode.ai/config.json', permissions: cfg.permissions }, null, 2));
   const exclude = path.join((await git(['rev-parse', '--git-path', 'info/exclude'], dir)).stdout.trim());

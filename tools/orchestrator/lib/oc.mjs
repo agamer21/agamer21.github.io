@@ -17,6 +17,19 @@ export async function api(method, pathname, { cwd = REPO } = {}) {
   return JSON.parse(r.stdout);
 }
 
+// Create a session pinned to a directory. Needed for worktrees: without an explicit location,
+// OpenCode maps a worktree to its project's main checkout and the model edits the wrong folder.
+export async function createSession(directory, title) {
+  const body = JSON.stringify({ title, location: { directory } });
+  const r = await sh('opencode', ['api', 'POST', '/api/session', '-d', body], { timeout: 30000 });
+  if (r.code !== 0) throw new Error('session create failed: ' + (r.stderr || r.stdout).slice(0, 300));
+  const d = JSON.parse(r.stdout).data;
+  if (!d?.id) throw new Error('session create returned no id');
+  const got = d.location?.directory || '';
+  if (got.replace(/\\/g, '/').toLowerCase() !== directory.replace(/\\/g, '/').toLowerCase()) throw new Error(`session pinned to ${got}, expected ${directory}`);
+  return d.id;
+}
+
 export async function listModels() {
   const r = await sh('opencode', ['models'], { timeout: 60000 });
   if (r.code !== 0) throw new Error('opencode models failed: ' + r.stderr.slice(0, 300));
