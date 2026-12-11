@@ -30,6 +30,9 @@ const SITE_INDEX = join(ROOT, 'index.html');
 
 // Port games live in a separate repo and are served under /ports/. Only these
 // folder names are valid there; anything else is a broken reference.
+// Root folders served by their own GitHub Pages repos (agamer21/<name>), not by this repo.
+const SEPARATE_REPOS = new Set(['hlm2-web', 'medieval2-web', 'openfront-friends']);
+
 const PORT_FOLDERS = new Set([
   'aground',
   'angry-birds-star-wars-2',
@@ -184,6 +187,9 @@ function classify(raw) {
     /* keep the raw value when it is not valid percent-encoding */
   }
 
+  const top = decoded.split('/')[1];
+  if (SEPARATE_REPOS.has(top)) return { kind: 'port', raw, folder: top };
+
   if (decoded === '/ports' || decoded.startsWith('/ports/')) {
     const folder = decoded.slice('/ports/'.length).split('/')[0];
     if (folder && PORT_FOLDERS.has(folder)) return { kind: 'port', raw, folder };
@@ -235,6 +241,15 @@ const totals = {
 };
 
 const siteIndex = read(SITE_INDEX);
+// A player page also counts as linked when a page that /index.html links to (a root wrapper
+// such as /half-life.html, or a folder such as /assets/arcade/web-balatro/) links it.
+const wrapperTexts = [];
+for (const m of (siteIndex || '').matchAll(/href="(\/[^"#?]+)"/g)) {
+  const target = m[1].endsWith('/') ? m[1] + 'index.html' : m[1];
+  if (!target.endsWith('.html') || target === '/index.html' || target.startsWith('/assets/arcade/players/')) continue;
+  const text = read(join(ROOT, ...target.slice(1).split('/')));
+  if (text) wrapperTexts.push(text);
+}
 const playerPages = htmlFiles(PLAYERS_DIR);
 const seenSlugs = new Set();
 
@@ -269,7 +284,7 @@ for (const page of [...htmlFiles(SCAN_DIRS[0]), ...htmlFiles(SCAN_DIRS[1])]) {
     if (siteIndex === null) {
       totals.linkBroken++;
       broken.push(`/index.html (root index unreadable)`);
-    } else if (!siteIndex.includes(needle)) {
+    } else if (!siteIndex.includes(needle) && !wrapperTexts.some(t => t.includes(needle))) {
       totals.linkBroken++;
       broken.push(`${needle} (not linked from /index.html)`);
     }
