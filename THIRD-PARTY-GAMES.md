@@ -171,3 +171,19 @@ AG Arcade hosts the [MIT-licensed Web Balatro launcher](https://github.com/W0W53
 - [A Dark Room](https://adarkroom.doublespeakgames.com/) runs in an arcade player frame using the original creator's site. The cover is original AG Arcade artwork.
 - [PolyTrack](https://www.kodub.com/apps/polytrack) has an arcade landing page with an optional external link for the official multiplayer game. Kodub restricts browser embedding. Room invites, tracks, and browser saves remain on Kodub.
 - A Dark Room's embedded player still needs its provider domain. Browser storage for each hosted game stays with its own origin.
+
+
+## 2026-12-11: Open-source games
+
+Imported from each project's official repository at the commit shown. Each game's own LICENSE file is kept in its folder under `assets/arcade/oss/`. Covers are original AG Arcade artwork. GPL games: the complete corresponding source is the folder itself and the upstream repository.
+
+| Game | Author | License | Source |
+| --- | --- | --- | --- |
+| Antimatter Dimensions | Hevipelle (IvarK) | MIT | https://github.com/IvarK/IvarK.github.io at `b669009b7f4c` |
+| Dino Runner | The Chromium Authors (packaged by wayou) | BSD-3-Clause | https://github.com/wayou/t-rex-runner at `5455bfa408ec` |
+| n-gon | landgreen | GPL-3.0 | https://github.com/landgreen/n-gon at `8fdd8337ca98` |
+| Prestige Tree | Jacorb90 (The Modding Tree by Acamaeda) | MIT | https://github.com/Jacorb90/Prestige-Tree at `cec9198c8ce9` |
+| Space Company | sparticle999 | MIT | https://github.com/sparticle999/SpaceCompany at `da4881e465a3` |
+| Clumsy Bird | Ellison Leão | GPL-3.0 | https://github.com/ellisonleao/clumsy-bird at `fae3d487d510` |
+
+Changes from upstream: Space Company's Google Analytics snippet was removed. Prestige Tree loads a local copy of Vue 2.6.12 (MIT) instead of the jsDelivr CDN, and its unused `Old Code/` folder and `demo.html` were left out. Dino Runner's README demo GIFs were left out. Antimatter Dimensions is the original (pre-rewrite) version; its PlayFab cloud save only runs on Kongregate, so it makes no outside calls here. Dino Runner is based on the Chromium project's offline game (BSD-3-Clause); Chrome and Google are trademarks of Google LLC and this page is not affiliated with Google.
