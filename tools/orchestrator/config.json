@@ -1,0 +1,68 @@
+{
+  "_comment": "AG Arcade orchestrator settings. Edit tiers to change routing. Models not reported by `opencode models` are ignored.",
+  "concurrency": 2,
+  "taskTimeoutMinutes": 40,
+  "worktreeRoot": "D:/opencode/ag-arcade-worktrees",
+  "defaultBase": "main",
+  "dashboardPort": 8791,
+  "allowedProviders": ["opencode-go", "opencode", "ollama"],
+  "paidOverage": false,
+  "tiers": {
+    "free": [
+      "opencode/deepseek-v4.1-flash-free",
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/hy4-flash-free",
+      "opencode/nemotron-3.5-super-vl-free",
+      "opencode/subq-savant-1.4-free"
+    ],
+    "efficient": [
+      "opencode-go/deepseek-v4.1-flash",
+      "opencode-go/qwen3.8-flash",
+      "opencode-go/glm-5.3-flash",
+      "opencode-go/minimax-m3.1-flash"
+    ],
+    "standard": [
+      "opencode-go/glm-5.4",
+      "opencode-go/kimi-k3",
+      "opencode-go/qwen3.7-plus"
+    ],
+    "premium": [
+      "opencode-go/deepseek-v4-pro",
+      "opencode-go/kimi-k3.1-pro",
+      "opencode-go/qwen4-max"
+    ]
+  },
+  "difficultyTier": { "trivial": "free", "easy": "efficient", "normal": "efficient", "hard": "standard", "critical": "premium" },
+  "guard": {
+    "_comment": "Percent of any Go allowance window (5-hour, weekly, monthly). Above premiumMax no premium; above goMax only free/local models.",
+    "premiumMax": 60,
+    "standardMax": 75,
+    "goMax": 88,
+    "limitCooldownMinutes": 30
+  },
+  "localEstimate": {
+    "_comment": "Used only when OpenCode cannot report real Go allowance (not signed in to OpenCode Console). Rough Go-token budgets; adjust to match your plan.",
+    "rollingHours": 5,
+    "tokens5h": 4000000,
+    "tokensWeek": 30000000,
+    "tokensMonth": 100000000
+  },
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "git push*", "effect": "deny" },
+    { "action": "shell", "resource": "git remote*", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout main*", "effect": "deny" },
+    { "action": "shell", "resource": "git switch main*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "gh *", "effect": "deny" },
+    { "action": "shell", "resource": "curl *", "effect": "deny" },
+    { "action": "shell", "resource": "wget *", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish*", "effect": "deny" },
+    { "action": "shell", "resource": "firebase *", "effect": "deny" },
+    { "action": "shell", "resource": "npx firebase*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf /*", "effect": "deny" }
+  ]
+}
