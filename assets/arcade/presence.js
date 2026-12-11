@@ -55,6 +55,9 @@ function render(text, connected) {
   ensureBadges();
   badge.textContent = text;
   badge.dataset.connected = String(connected);
+  // While the first count loads, keep the space but show nothing rather than "Connecting…".
+  badge.dataset.pending = String(text === 'Connecting…');
+  peakBadge.dataset.pending = badge.dataset.pending;
   const confirmed = connected && sharedPeak === allTimePeak;
   peakBadge.hidden = allTimePeak === 0;
   peakBadge.textContent = allTimePeak ? `All-time peak ${allTimePeak}` : '';

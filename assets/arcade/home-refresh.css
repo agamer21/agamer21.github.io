@@ -1,0 +1,66 @@
+/* Homepage refresh (2026-12-11): header menu on phones, tools above Featured,
+   slimmer support strip, scrollable Featured row, Random button. Loaded last. */
+
+/* Header: secondary actions sit inline on wide screens, in a menu on phones. */
+.arcade-home .header-more{display:contents}
+.arcade-home .more-toggle{display:none}
+.arcade-home .more-toggle span{font-size:14px;line-height:1}
+
+/* Support strip: one compact row. */
+.arcade-home .support-card{padding:10px 14px;gap:12px;margin-bottom:18px;border-radius:14px}
+.arcade-home .support-card .sc-icon{font-size:22px}
+.arcade-home .support-card .sc-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.arcade-home .support-card h2{margin:0;font-size:14px}
+.arcade-home .support-card p{font-size:12.5px}
+.arcade-home .support-card .sc-tip{padding:8px 13px;font-size:12.5px}
+.arcade-home .support-card .sc-close{width:28px;height:28px;font-size:15px}
+
+/* Tools now sit above Featured. */
+.arcade-home .library-tools{margin:0 0 18px}
+.arcade-home .random-game{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 16px;border:1px solid var(--line,#d6e0d2);border-radius:12px;background:var(--field,#fffefb);color:var(--ink,#172c24);font:600 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;flex:none}
+.arcade-home .random-game:hover{background:var(--active,#e6eddf)}
+.arcade-home .random-game span[aria-hidden]{font-size:16px}
+.arcade-home .search-field kbd{position:absolute;right:12px;top:50%;translate:0 -50%;font:600 11px/1 ui-monospace,Consolas,monospace;padding:4px 7px;border:1px solid var(--line,#d6e0d2);border-radius:6px;color:var(--muted,#65746b);pointer-events:none;opacity:.8}
+.arcade-home .search-field input:focus~kbd,.arcade-home .search-field input:not(:placeholder-shown)~kbd{display:none}
+@media(hover:none){.arcade-home .search-field kbd{display:none}}
+
+/* Featured is a short "start here" row; hide it while the list is filtered. */
+.arcade-home #featured-section[hidden]{display:none}
+.arcade-home .featured-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+@media(max-width:700px){
+  /* Header: brand on the left; badges + Support + Menu on one row underneath. */
+  .arcade-home .arcade-header{flex-wrap:wrap;gap:12px;position:relative}
+  .arcade-home .header-actions{width:100%;flex-wrap:nowrap;justify-content:flex-end;gap:6px}
+  .arcade-home .header-actions .arcade-online:first-child{margin-right:auto}
+  .arcade-home .more-toggle{display:flex}
+  .arcade-home .header-more{display:none;position:absolute;right:0;top:calc(100% - 6px);z-index:50;flex-direction:column;align-items:stretch;gap:8px;min-width:210px;padding:10px;border:1px solid var(--line,#d6e0d2);border-radius:14px;background:var(--panel,#fffefb);box-shadow:0 16px 40px #0006}
+  .arcade-home .header-more.open{display:flex}
+  .arcade-home .header-more .backup-link{justify-content:flex-start;font-size:13px;padding:11px 12px}
+  .arcade-home .header-more .theme-picker{display:block;width:100%}
+  .arcade-home .header-more .theme-picker select{width:100%!important;max-width:none!important;min-height:42px;font-size:13px}
+
+  /* Tools: search gets its own full-width row. */
+  .arcade-home .library-tools{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+  .arcade-home .library-tools .search-field{grid-column:1/-1}
+  .arcade-home .library-tools .genre-field,.arcade-home .library-tools .sort-field{width:auto;min-width:0}
+  .arcade-home .library-tools input{font-size:15px}
+  .arcade-home .library-tools select{font-size:13px;min-height:44px}
+  .arcade-home .random-game{min-height:44px;padding:0 12px}
+  .arcade-home .random-label{display:none}
+
+  /* Support strip: hide the sentence, keep the button. */
+  .arcade-home .support-card{flex-wrap:nowrap;padding:8px 8px 8px 12px}
+  .arcade-home .support-card p{display:none}
+  .arcade-home .support-card .sc-text{flex-basis:auto}
+  .arcade-home .support-card h2{font-size:13px;white-space:nowrap}
+  .arcade-home .support-card .sc-tip{order:0;padding:8px 10px;font-size:12px}
+  .arcade-home .support-card .sc-close{position:static}
+
+  /* Featured: one swipeable row instead of an uneven 2-column block. */
+  .arcade-home .home-section-head{flex-direction:row;align-items:baseline}
+  .arcade-home #featured-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:4px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
+  .arcade-home #featured-grid::-webkit-scrollbar{display:none}
+  .arcade-home #featured-grid .featured-card{flex:0 0 172px;scroll-snap-align:start}
+}
+@media(max-width:400px){.arcade-home .arcade-online-peak{display:none!important}}
