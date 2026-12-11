@@ -64,3 +64,8 @@
   .arcade-home #featured-grid .featured-card{flex:0 0 172px;scroll-snap-align:start}
 }
 @media(max-width:400px){.arcade-home .arcade-online-peak{display:none!important}}
+
+/* presence.js puts its badges at the start of the header; keep the logo first. */
+.arcade-home .arcade-brand{order:-2}
+.arcade-home .arcade-header>.arcade-online{order:-1}
+.arcade-home .arcade-header>.arcade-online:not(.arcade-online-peak){margin-left:auto}
