@@ -1,6 +1,9 @@
 // Go allowance tracking. Prefers OpenCode's real meters; falls back to a local token estimate.
 import { api } from './oc.mjs';
 import { readLedger, loadConfig, update, read } from './state.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const HOUR = 3600e3;
 
@@ -22,20 +25,35 @@ function localEstimate(cfg) {
   };
 }
 
+// Real Go meters from OpenCode (GET /inference/go/v1/usage) with the Go key OpenCode already stores.
+// The key is read at call time and only sent to opencode.ai; it is never logged or saved.
+async function goMeters() {
+  const dataDir = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
+  const key = JSON.parse(fs.readFileSync(path.join(dataDir, 'opencode', 'auth.json'), 'utf8'))['opencode-go']?.key;
+  if (!key) throw new Error('no OpenCode Go key stored (run `opencode auth login`, choose OpenCode Go)');
+  const r = await fetch('https://opencode.ai/inference/go/v1/usage', { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`Go usage endpoint returned HTTP ${r.status}`);
+  const u = (await r.json()).usage;
+  const meter = (m) => ({ percent: m.percent, limited: m.status !== 'ok', status: m.status, resetsAt: m.resetsAt });
+  return { source: 'opencode-go', rolling: meter(u.rolling), weekly: meter(u.weekly), monthly: meter(u.monthly), budgets: [] };
+}
+
 export async function getUsage({ fresh = false } = {}) {
   const cached = read().usage;
   if (!fresh && cached && Date.now() - cached.checkedAt < 60e3) return cached;
   const cfg = loadConfig();
   let usage;
   try {
+    usage = await goMeters();
+  } catch (goErr) { try {
     const r = await api('GET', '/api/experimental/usage/limits');
     if (r.data?.go) {
       usage = { source: 'opencode', workspace: r.data.workspace?.name, usageURL: r.data.workspace?.usageURL,
         rolling: r.data.go.rolling, weekly: r.data.go.weekly, monthly: r.data.go.monthly, budgets: r.data.budgets || [] };
     } else usage = localEstimate(cfg);
   } catch (err) {
-    usage = { ...localEstimate(cfg), error: String(err.message || err) };
-  }
+    usage = { ...localEstimate(cfg), error: String(goErr.message || goErr) + '; ' + String(err.message || err) };
+  } }
   usage.checkedAt = Date.now();
   usage.peak = Math.max(usage.rolling?.percent ?? 0, usage.weekly?.percent ?? 0, usage.monthly?.percent ?? 0);
   usage.limited = Boolean(usage.rolling?.limited || usage.weekly?.limited || usage.monthly?.limited);
