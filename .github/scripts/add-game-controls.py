@@ -24,7 +24,13 @@ class Catalog(HTMLParser):
 root = Path(sys.argv[1])
 catalog = Catalog()
 catalog.feed((root / "index.html").read_text(encoding="utf-8"))
-paths = catalog.paths | {"geometry-dash/official.html"}
+# Izeah has its own controls. External launch pages only need a return link.
+custom_controls = {
+    "assets/arcade/stress-dummy/index.html",
+    "assets/arcade/launch/crossy-road.html",
+    "assets/arcade/launch/hill-climb-racing-2.html",
+}
+paths = (catalog.paths | {"geometry-dash/official.html"}) - custom_controls
 style = b'<link rel="stylesheet" href="/assets/arcade/game-controls.css">'
 script = b'<script type="module" src="/assets/arcade/game-controls.js"></script>'
 
