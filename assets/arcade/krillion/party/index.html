@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<title>Party Dive — Play Krillion with Friends | OpenKrillion</title>
+<meta name="description" content="Play OpenKrillion with friends: share a room code, answer the same seven prompts at the same time and race for the rarest answers.">
+<link rel="canonical" href="https://agamer21.github.io/assets/arcade/krillion/party/">
+<link rel="icon" href="/assets/arcade/krillion/assets/favicon.png" type="image/png">
+<link rel="preload" href="/assets/arcade/krillion/assets/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/arcade/krillion/style.css?v=dive-archive">
+<link rel="stylesheet" href="/assets/arcade/krillion/party/party.css?v=2">
+</head>
+<body class="party">
+<main class="party-wrap">
+  <header class="party-top">
+    <a href="/assets/arcade/krillion/" class="party-back">← Solo dive</a>
+    <span class="party-brand">OPENKRILLION · PARTY DIVE</span>
+    <span id="room-tag" class="party-room" hidden></span>
+  </header>
+
+  <!-- Lobby: pick name, host or join -->
+  <section id="screen-start" class="party-card">
+    <h1>Dive with friends</h1>
+    <p class="party-sub">Everyone gets the same seven prompts at the same time. Rarer answers score more. Highest total wins.</p>
+    <label class="party-label" for="name">Your name</label>
+    <input id="name" class="party-input" maxlength="16" autocomplete="nickname" placeholder="Diver">
+    <button id="host-btn" class="begin-btn party-big">HOST A ROOM</button>
+    <form id="join-form" class="party-join">
+      <input id="code" class="party-input" maxlength="5" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button class="quiet" type="submit">JOIN</button>
+    </form>
+    <p id="start-error" class="error" hidden></p>
+    <p class="party-fine">Players connect directly to each other (peer to peer). Only the room code goes through a free public matchmaking server, PeerJS.</p>
+  </section>
+
+  <!-- Waiting room -->
+  <section id="screen-lobby" class="party-card" hidden>
+    <h1>Waiting room</h1>
+    <div class="party-code-box">
+      <span>ROOM CODE</span>
+      <strong id="lobby-code">-----</strong>
+      <button id="copy-link" class="quiet">Copy invite link</button>
+    </div>
+    <ul id="lobby-players" class="party-players"></ul>
+    <button id="go-btn" class="begin-btn party-big" hidden>▼ START DIVE ▼</button>
+    <p id="lobby-wait" class="party-sub" hidden>Waiting for the host to start…</p>
+  </section>
+
+  <!-- Round -->
+  <section id="screen-round" class="party-card" hidden>
+    <div class="party-round-head"><span id="round-label">ROUND 1/7</span><span id="timer" class="party-timer">25</span></div>
+    <div class="party-bar"><i id="timer-bar"></i></div>
+    <h2 id="prompt-text" class="party-prompt">…</h2>
+    <form id="answer-form" class="party-answer">
+      <input id="answer" class="party-input" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Think rare…">
+      <button class="quiet" type="submit">DIVE</button>
+    </form>
+    <p id="answer-msg" class="party-msg" aria-live="polite"></p>
+    <ul id="round-players" class="party-players compact"></ul>
+  </section>
+
+  <!-- Reveal / results -->
+  <section id="screen-reveal" class="party-card" hidden>
+    <div class="party-round-head"><span id="reveal-label">ROUND 1 RESULTS</span><span id="reveal-timer" class="party-timer"></span></div>
+    <h2 id="reveal-prompt" class="party-prompt small"></h2>
+    <ul id="reveal-list" class="party-reveal"></ul>
+    <p class="party-label">Deepest answers on the board</p>
+    <p id="reveal-gems" class="party-gems"></p>
+    <h3 class="party-label">Leaderboard</h3>
+    <ol id="reveal-board" class="party-board"></ol>
+  </section>
+
+  <section id="screen-over" class="party-card" hidden>
+    <h1 id="over-title">Dive complete</h1>
+    <ol id="over-board" class="party-board big"></ol>
+    <button id="again-btn" class="begin-btn party-big" hidden>▼ DIVE AGAIN ▼</button>
+    <p id="over-wait" class="party-sub" hidden>Waiting for the host to start another dive…</p>
+  </section>
+
+  <p id="net-status" class="party-net" aria-live="polite"></p>
+</main>
+<script type="module" src="/assets/arcade/krillion/party/party.mjs?v=2"></script>
+</body>
+</html>
