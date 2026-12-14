@@ -148,11 +148,9 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
           timeout: 1200000
-      - name: Verify Horizon X on Pages
+      - name: Verify local A Dark Room on Pages
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
         run: |
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 --max-time 12 "${PAGES_URL%/}/horizon-x/?commit=$GITHUB_SHA" -o "$RUNNER_TEMP/horizon-x.html"
-          grep -Fq '<title>Horizon X' "$RUNNER_TEMP/horizon-x.html"
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 --max-time 12 "${PAGES_URL%/}/?commit=$GITHUB_SHA" -o "$RUNNER_TEMP/arcade-home.html"
-          grep -Fq 'data-game="horizon-x" data-library-id="/horizon-x/" href="/assets/arcade/launch/horizon-x.html"' "$RUNNER_TEMP/arcade-home.html"
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 --max-time 12 "${PAGES_URL%/}/assets/arcade/oss/a-dark-room/index.html?commit=$GITHUB_SHA" -o "$RUNNER_TEMP/adr.html"
+          grep -Fq 'script/silent.js' "$RUNNER_TEMP/adr.html"

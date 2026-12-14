@@ -1,0 +1,1 @@
+A Dark Room by doublespeak games and contributors. MPL 2.0, see LICENSE.md. Source revision 1fada4620b6c66bd07bf15a3f1eb8223df8bc1d7 from github.com/doublespeakgames/adarkroom. AG Arcade changes include local dependencies, silent playback and browser-only menus. Source is served here.
