@@ -76,3 +76,13 @@ canvas{display:block;width:min(96%,610px);height:auto;max-height:46vh;object-fit
 .classics div{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:14px}
 .classics a{background:#192721;border:1px solid var(--line);padding:13px;border-radius:9px;text-align:center}
 #actions select{margin:0;width:auto;padding:10px}
+
+.wagers{display:grid;gap:13px;max-width:100%}
+#custom{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#custom label{font-size:13px;color:var(--paper)}
+#custom input{width:108px;max-width:100%;font:600 16px system-ui;color:white;background:#102822;border:1px solid #ffffff4d;border-radius:6px;padding:7px}
+#custom button{font-size:13px;padding:8px 13px}
+#allIn{color:var(--gold);border-color:var(--gold)}
+#chips button:last-child{font-size:11px}
+#chips{row-gap:14px}
+#actions{max-width:100%}

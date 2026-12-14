@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casino · AG Arcade</title>
-<link rel="stylesheet" href="club.css?v=multi">
-<script src="club.js?v=multi" defer></script>
+<link rel="stylesheet" href="club.css?v=stakes2">
+<script src="club.js?v=stakes2" defer></script>
 </head>
 <body>
 <header><a href="/#games">← AG Arcade</a><div class="brand">♠ &nbsp; AG <i>Casino</i></div><button id="audio">Sound on</button></header>
@@ -18,7 +18,8 @@
 <div id="message" role="status"></div>
 <div class="controls">
 <div class="stake"><span>BET</span><strong id="bet"></strong></div>
-<div id="chips"></div><div id="actions"></div>
+<div class="wagers"><div id="chips"></div>
+<form id="custom"><label for="amount">Total bet $</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required><button>Set</button><button type="button" id="allIn">All in</button></form></div><div id="actions"></div>
 </div>
 </section>
 <aside>

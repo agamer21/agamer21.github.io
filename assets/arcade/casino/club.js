@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const starts = {easy:500, medium:200, hard:100};
 const games = [
   ["Blackjack","♠","Get closer to 21 than the dealer without going over. Aces count as 1 or 11. The dealer stands on all 17s. A natural pays 3:2. A tie returns your bet. Double takes one more card and ends your turn."],
-  ["Plinko","∴","Choose 1–20 balls. Your chip is the bet per ball. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
+  ["Plinko","∴","Choose 1–20 balls. Your total bet is divided across the balls. Combined winnings round to cents. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
   ["Slots","7","One payline. All five symbols are equally likely. Three 7s return 40×, any other triple returns 12×, and any pair returns 1×. All other spins lose the bet."],
   ["Poker","♦","Five-card draw. Hold the cards you want, then draw once. Returns include the bet.\nRoyal flush 250× · Straight flush 50×\nFour of a kind 25× · Full house 9×\nFlush 6× · Straight 4× · Three of a kind 3×\nTwo pair 2× · Pair of jacks or higher 1×"],
   ["Roulette","◎","Pick red or black for a 2× return, or green zero for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
@@ -48,10 +48,25 @@ games.forEach(([name,icon],i)=>{
   const b=button("tabs",name,()=>{game=i;show()});
   b.innerHTML="<b>"+icon+"</b>"+name;
 });
+const cents=value=>Math.round(value*100)/100;
+function setStake(value){
+  if(busy || bank().round || !Number.isFinite(value) || value<.01 || value>bank().cash)return;
+  bank().bet=cents(value);
+  save();sound();ui();
+}
+$("custom").onsubmit=event=>{
+  event.preventDefault();
+  setStake($("amount").valueAsNumber);
+};
+$("allIn").onclick=()=>setStake(bank().cash);
 function ui(){
   const {cash,round,history}=bank();
   const locked=busy||!!round;
-  if(!locked && cash<bank().bet)bank().bet=[50,25,10,5,1].find(n=>n<=cash)||1;
+  if(!locked && cash<bank().bet)bank().bet=cash||1;
+  $("amount").max=cash;
+  $("amount").value=round?.bet??bank().bet;
+  for(const field of $("custom").elements)field.disabled=locked||cash<.01;
+  $("allIn").setAttribute("aria-pressed",String(bank().bet===cash));
   $("balance").textContent=money(cash);
   $("level").value=state.level;
   $("level").disabled=locked;
@@ -62,9 +77,9 @@ function ui(){
     tab.disabled=locked;tab.setAttribute("aria-pressed",game===i);
   });
   $("chips").replaceChildren();
-  [1,5,10,25,50].forEach((n,i)=>{
-    const b=button("chips",n,()=>{bank().bet=n;save();sound();ui()});
-    b.style.setProperty("--chip",["#46505b","#a7353a","#215693","#2b7656","#6f458e"][i]);
+  [1,5,10,25,50,100,250,500,1000].forEach((n,i)=>{
+    const b=button("chips",n,()=>setStake(n));
+    b.style.setProperty("--chip",["#46505b","#a7353a","#215693","#2b7656","#6f458e","#18191c","#954923","#31437e","#813463"][i]);
     b.setAttribute("aria-pressed",bank().bet===n);
     b.disabled=locked||cash<n;
   });
@@ -77,7 +92,7 @@ function ui(){
       button("actions","Stand",stand);
       if(round.player.length===2 && cash>=round.bet)button("actions","Double",()=>hit(true));
     }else button("actions","Draw",draw,true);
-  }else if(cash<1){
+  }else if(cash<.01){
     $("message").textContent="Below the minimum bet. Start over for a fresh balance.";
     button("actions","Start over",restart,true);
   }else if(game===4){
@@ -85,18 +100,18 @@ function ui(){
   }else if(game===1){
     const count=document.createElement("select");
     count.setAttribute("aria-label","Balls per drop");
-    const max=Math.min(20,Math.floor(cash/bank().bet));
+    const max=Math.min(20,Math.round(bank().bet*100));
     ballCount=Math.min(max,ballCount);
     for(let n=1;n<=max;n++)count.add(new Option(n+(n===1?" ball":" balls"),n));
     count.value=ballCount;
     count.onchange=()=>{ballCount=Number(count.value);ui()};
     $("actions").append(count);
-    button("actions","Drop · "+money(ballCount*bank().bet),start,true);
+    button("actions","Drop · "+money(bank().bet),start,true);
   }else button("actions",["Deal","Drop ball","Spin","Deal"][game],start,true);
 }
 function settle(label,multiple,returnAmount){
-  const account=bank(),bet=account.round.bet,net=(returnAmount??bet*multiple)-bet;
-  account.cash+=net+bet;
+  const account=bank(),bet=account.round.bet,net=cents((returnAmount??bet*multiple)-bet);
+  account.cash=cents(account.cash+net+bet);
   account.history.unshift({name:games[game][0],net});
   account.history.length=Math.min(6,account.history.length);
   account.round=null;save();
@@ -107,9 +122,14 @@ function finish(message){
 }
 function begin(){
   const account=bank();
-  const bet=account.bet*(game===1?ballCount:1);
-  if(busy||account.round||bet>account.cash)return false;
-  account.cash-=bet;
+  if($("amount").valueAsNumber!==account.bet){
+    if(!$("amount").reportValidity())return false;
+    account.bet=cents($("amount").valueAsNumber);
+    ballCount=Math.min(ballCount,Math.round(account.bet*100));
+  }
+  const bet=account.bet;
+  if(busy||account.round||bet>account.cash||bet<.01)return false;
+  account.cash=cents(account.cash-bet);
   account.round={game,bet};
   $("message").textContent="";
   sound();return true;
@@ -142,7 +162,7 @@ function blackjack(round,reveal=false){
 }
 function hit(double){
   const r=bank().round;
-  if(double){bank().cash-=r.bet;r.bet*=2}
+  if(double){bank().cash=cents(bank().cash-r.bet);r.bet=cents(r.bet*2)}
   r.player.push(r.deck.pop());
   if(double||score(r.player)>=21)return stand();
   blackjack(r);save();ui();sound();
@@ -232,7 +252,7 @@ async function drop(){
     for(let row=0;row<8;row++)steps.push(steps[row]+random(2));
     return steps;
   });
-  const returns=balls.reduce((total,path)=>total+bank().bet*bins[path[8]],0);
+  const returns=balls.reduce((total,path)=>total+bank().bet*bins[path[8]],0)/ballCount;
   const label=ballCount===1?bins[balls[0][8]]+"× pocket":ballCount+" balls · Returned "+money(returns);
   const message=settle(label,0,returns);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -294,7 +314,7 @@ function show(){
   $("scene").replaceChildren();
   const r=bank().round;
   $("title").textContent=games[game][0];
-  $("message").textContent=["Pick a chip and deal a hand.","Choose a chip per ball and the number of balls.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
+  $("message").textContent=["Choose your bet and deal a hand.","Choose your total bet and ball count.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
   if(game===0){
     if(r){blackjack(r);$("message").textContent="Hit, stand or double down."}
     else $("scene").innerHTML='<div class="hand">'+card(null)+card(null)+'</div><div class="rule">Blackjack pays 3 to 2</div><div class="hand">'+card(12)+card(22)+'</div>';
