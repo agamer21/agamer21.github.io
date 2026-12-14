@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signal Crossing | AG Arcade</title>
+<link rel="icon" href="cover.png">
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><a href="/#games">← AG Arcade</a><button id="mute" type="button" aria-pressed="true">Sound off</button></header>
+<main>
+  <h1>Signal Crossing</h1>
+  <div class="hud"><div>District <b id="district">1</b></div><div>Signals <b id="signals">0</b></div><div>Best <b id="best">0</b></div></div>
+  <div class="arena">
+    <canvas id="board" width="576" height="624" aria-label="Signal Crossing playfield"></canvas>
+    <div class="overlay" id="overlay">
+      <div><h2 id="headline">Light the next relay</h2><p id="message">Guide a courier bot through drone lanes, floodgates and live wires. Collect signal chips along the way.</p><button type="button" id="play">Start run</button></div>
+    </div>
+  </div>
+  <div class="controls" aria-label="Movement controls">
+    <button type="button" data-move="left" aria-label="Move left">←</button>
+    <button type="button" data-move="up" aria-label="Move up">↑</button>
+    <button type="button" data-move="down" aria-label="Move down">↓</button>
+    <button type="button" data-move="right" aria-label="Move right">→</button>
+  </div>
+  <p class="hint">Arrows or WASD · Wait on safe tiles · Move when gates turn teal</p>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+</body>
+</html>
