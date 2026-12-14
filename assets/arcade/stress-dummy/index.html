@@ -34,15 +34,42 @@ body .arcade-online-peak-floating{top:138px;right:14px}
 #tools{scrollbar-width:thin;scrollbar-color:#647899 transparent;touch-action:pan-x}
 @media(max-width:560px){#cats{grid-template-columns:repeat(4,1fr)}#cats button{min-width:0;font-size:11px}#tools button{width:65px}}
 body .agr-fab{bottom:calc(var(--dock-height,160px) + 21px)}
+#rage small{text-shadow:0 1px 4px #301606,0 0 3px #301606;font:900 12px system-ui}
+#bookOpen{position:fixed;left:15px;top:164px;background:#ffcf62;color:#352014;border:2px solid #512f1d;box-shadow:0 4px #663c27;border-radius:8px;z-index:19;font:900 13px system-ui;padding:10px;cursor:pointer}
+#book{margin:auto auto auto 12px;width:min(430px,94vw);max-height:90dvh;overflow:auto;touch-action:pan-y;background:repeating-linear-gradient(#fff3d7 0 27px,#e9d5ac 28px);color:#392518;border:4px solid #70422e;border-left:13px solid #994532;border-radius:8px 22px 22px 8px;padding:16px;box-shadow:5px 6px #d3ae76,10px 12px 36px #28190970}
+#book::backdrop{background:#19131d55}
+#book header{display:flex;align-items:center;justify-content:space-between;gap:8px;font:bold 20px Georgia}
+#book button{cursor:pointer;color:#42271c;border:1px solid #bd976a;background:#fff9e7;border-radius:9px;padding:8px;font:bold 13px system-ui}
+#book button:hover,#book button:focus-visible{background:#ffde86}
+#bookGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#bookGrid button{min-height:88px;display:grid;justify-items:center;align-content:center;gap:3px}
+#bookGrid b{font-size:29px}#bookGrid small{color:#805336}
+#bookGrid [aria-pressed=true]{background:#c4e8cc;border-color:#448360}
+#bookStatus{font:bold 13px system-ui;margin:10px 0;color:#794024}
+#book progress{width:100%;accent-color:#258257}
+@media(max-width:560px){#cats{grid-template-columns:repeat(3,1fr)}#bookOpen{top:157px;padding:7px}#book{margin:auto}}
+@media(max-height:510px){#bookOpen{top:60px;left:42%}}
+#bookNav{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font:700 12px system-ui}
+#bookGrid .item-tip{display:block;color:#554230;line-height:1.2;font-size:11px;font-weight:600}
+#bookGrid button:disabled,#bookNav button:disabled{opacity:.45;cursor:default}
+@media(max-width:560px){#cats{display:flex;overflow-x:auto}#cats button{min-width:max-content;padding-inline:9px}#bookGrid button{min-height:76px}}
 </style></head><body>
 <canvas id="game" aria-label="Kick the Izeah game"></canvas>
 <div class="ago-bar"><a class="ago-btn" href="/#games">← AG Arcade</a><span class="ago-title">KICK THE <span>IZEAH</span></span><span class="ago-spacer"></span><button class="ago-btn" id="styleBtn">🎩 Style</button><button class="ago-btn" id="reset">↺ Reset</button><button class="ago-btn" id="mute" aria-label="Toggle sound">🔊</button><button class="ago-btn" id="fs">⛶</button></div>
 <div class="ago-hud"><b id="coins">🪙 0</b><small id="hits">0 hits</small><div id="quest"></div></div>
 <div id="rage"><small id="rageLabel">FRENZY</small><div><i id="rageBar"></i></div></div>
+<button id="bookOpen">▤ Kit book</button>
+<dialog id="book" aria-label="Kit book">
+<header><button id="bookBack">← All</button><strong id="sectionName">Kit book</strong><button id="bookClose">Close</button></header>
+<div id="bookStatus" role="status"></div><progress id="collection"></progress>
+<div id="bookGrid"></div>
+<div id="bookNav" aria-label="Catalog pages"><button id="prevPage">← Previous</button><span id="pageNum"></span><button id="nextPage">Next →</button></div>
+<button id="marks"></button>
+</dialog>
 <div id="dock"><div id="cats" role="tablist"></div><div id="tools" role="toolbar" aria-label="Tools"></div></div>
 <div class="ago-overlay" id="overlay"><div class="ago-card">
-<div class="ago-eyebrow">COMEBACK EDITION</div><h1>Kick the <span>Izeah</span></h1>
-<p>Izeah gets back up. Catch him mid-rise for bonus coins, chain hits and clear challenges. Place up to three traps or Lab gadgets at once. Try Bubble for free. Reset clears injuries and traps.</p>
+<div class="ago-eyebrow">PARCEL STUDIO</div><h1>Kick the <span>Izeah</span></h1>
+<p>Open the Kit book to collect 66 tools. Izeah gets back up. Catch him mid-rise for bonus coins, chain hits and clear challenges. Place up to three traps or Lab gadgets at once. Try Bubble for free. Reset clears injuries and traps.</p>
 <button class="ago-play" id="play">LET'S GO</button>
 <div class="ago-result" id="result"></div>
 <div class="ago-controls">Pick a tool at the bottom · Click or tap to use it · Fill the Frenzy bar for double coins<br>Number keys pick tools · R resets Izeah</div>
@@ -116,7 +143,7 @@ const SND = (() => {
 
 // ---------- State ----------
 const S = AGO.canvas(() => setTimeout(() => { if (dummy) clampAll(); })), ctx = S.ctx;
-const CATS = [["hands", "✋ Hands"], ["trick","✨ Tricks"], ["melee", "🏏 Smash"], ["throw", "🥧 Throw"], ["boom", "💣 Boom"], ["power", "⚡ Powers"], ["trap", "🪤 Traps"], ["lab","🧪 Lab"]];
+const CATS = [["hands", "✋ Hands"], ["trick","✨ Tricks"], ["melee", "🏏 Smash"], ["throw", "🥧 Throw"], ["boom", "💣 Boom"], ["power", "⚡ Powers"], ["trap", "🪤 Traps"], ["lab","🧪 Lab"],["wild","🌿 Wild"],["launch","🎯 Launchers"],["sound","🎵 Sound"],["kitchen","🍳 Kitchen"],["crew","🤖 Crew"],["curio","🔮 Curios"]];
 const tricks = [
   ["spring","🌀","Spring",90,0,-1,1850,"#62ffd4"],
   ["spin","🌪️","Twister",280,1,0,2050,"#ba95ff"],
@@ -147,7 +174,35 @@ const lab = [
   ["warp","🌌","Warp",5100,360,2200,7,.32,"#ec94fa"]
 ].map(([id,icon,name,price,radius,power,pulses,gap,color]) =>
   ({id,icon,name,price,radius,power,pulses,gap,color,cat:"lab"}));
+const wild = [
+  ["gust","🍃","Updraft",0,145,1100,5,.28,"#66eea8"],
+  ["vines","🌱","Vines",190,210,1400,6,.24,"#92dc48"],
+  ["hail","🧊","Hailstorm",430,180,1700,4,.36,"#76eaff"],
+  ["quake","🪨","Quake",875,300,1900,5,.32,"#ffbd55"],
+  ["sunburst","☀️","Solar Flare",1680,260,2400,3,.52,"#ff732e"],
+  ["cyclone","🌪️","Cyclone",3400,335,1950,9,.18,"#cba0ff"]
+].map(([id,icon,name,price,radius,power,pulses,gap,color]) =>
+  ({id,icon,name,price,radius,power,pulses,gap,color,cat:"wild"}));
+const inventions = [
+  ["rebound","launch","🟣","Ricochet Disc",0,"Launch a disc that rebounds off the edges.","#ce94ff"],
+  ["split","launch","🔶","Prism Shot",220,"Split one shot into three diverging bolts.","#ffaa67"],
+  ["rail","launch","🚄","Rail Cart",690,"Send a fast cart across the floor.","#ffe088"],
+  ["chord","sound","🎹","Chord Keys",80,"Play three notes that lift different limbs.","#b9a6ff"],
+  ["bass","sound","🎸","Bass Cabinet",320,"Send a rolling shock along the floor.","#ff8bb7"],
+  ["bell","sound","🔔","Bell Drop",710,"Strike overhead and ring the dummy dizzy.","#ffd57b"],
+  ["syrup","kitchen","🍯","Syrup Spill",125,"Make a sticky patch that holds his feet.","#ffba48"],
+  ["soda","kitchen","🥤","Fizz Jet",370,"Aim a jet that pushes him away and upward.","#85eeff"],
+  ["popcorn","kitchen","🍿","Popcorn Pot",880,"Scatter bouncing kernels around the pot.","#fff09b"],
+  ["courier","crew","🐝","Courier Bee",145,"Send a fast little homing drone.","#ffd367"],
+  ["crab","crew","🦀","Clamp Crab",575,"Grab his waist and drag him sideways.","#ff8888"],
+  ["kite","crew","🪁","Sky Kite",930,"Tether him to a kite and swing him up.","#8fffb9"],
+  ["stamp","curio","📬","Return Stamp",340,"Mark the spot and snap him back to it.","#ff8c75"],
+  ["clock","curio","⏱️","Pause Clock",1110,"Suspend him briefly, then launch him away.","#88caff"],
+  ["moonstep","curio","🌙","Moon Step",1950,"Lift him in reverse gravity, then drop him.","#e2c9ff"]
+].map(([id,cat,icon,name,price,description,color])=>({id,cat,icon,name,price,description,color}));
 const TOOLS = [
+  ...inventions,
+  ...wild,
   ...lab,
   ...traps.map(trap=>({...trap,cat:"trap"})),
   ...tricks.map(([id,icon,name,price])=>({id,icon,name,price,cat:"trick"})),
@@ -176,10 +231,10 @@ const TOOLS = [
 ];
 const HATS = [["none", "No hat", 0], ["dreads", "Dreads", 0], ["cap", "Cap", 150], ["party", "Party hat", 300], ["crown", "Crown", 1500], ["helmet", "Hard hat", 600], ["chef", "Chef hat", 900], ["headset", "Headphones", 1200]];
 const ROOMS = [["bedroom", "Bedroom", 0], ["yard", "Backyard", 500], ["gym", "Gym", 1000], ["moon", "Moon base (low gravity)", 2500]];
-ROOMS.push(["sunset","Sunset Strip",750],["aurora","Polar Lights",1900]);
+ROOMS.push(["crate","Parcel Studio",0],["sunset","Sunset Strip",750],["aurora","Polar Lights",1900]);
 const kits = [["star","Black Tee",0,"#191a20","#3b6cff","★"],["ice","Glacier",180,"#19cbd1","#173476","❄"],["bolt","Voltage",460,"#7939ed","#262440","ϟ"],["fire","Flare",950,"#ed5921","#5a102e","◆"],["king","Royal",2200,"#15162d","#824edd","♛"]];
 let save = AGO.load("state", null) || {};
-let coins = save.coins ?? AGO.load("coins", 0), owned = save.owned || AGO.load("owned", ["grab", "punch"]), hat = save.hat || "none", room = save.room || "bedroom", ownedHats = save.ownedHats || ["none"], ownedRooms = save.ownedRooms || ["bedroom"], bestHits = save.bestHits || 0;
+let coins = save.coins ?? AGO.load("coins", 0), owned = save.owned || AGO.load("owned", ["grab", "punch"]), hat = save.hat || "none", room = save.room || "crate", ownedHats = save.ownedHats || ["none"], ownedRooms = save.ownedRooms || ["bedroom"], bestHits = save.bestHits || 0;
 if (!owned.includes("bubble"))owned.push("bubble");
 if (!owned.includes("grab")) owned.push("grab");
 if (!ownedHats.includes("dreads")) ownedHats.push("dreads");
@@ -200,10 +255,12 @@ function challenge(interrupt,trigger){
   stage++; progress=0; coins+=prize; SND.buy();
   fx.push({text:"CLEAR! +"+prize,x:S.w/2,y:S.h*.38,vy:-30,life:1.7,c:"#70ffdd",big:1});
 }
+if(!ownedRooms.includes("crate"))ownedRooms.push("crate");
+let showMarks=save.showMarks!==false;
 let tool = "punch", cat = "hands";
 let pts = [], sticks = [], dummy = null, props = [], fx = [], stains = [], hits = 0, combo = 0, comboT = 0, dizzy = 0, last = 0, drag = null, pointer = { x: 0, y: 0, down: false }, shake = 0, flash = 0;
 let rage = 0, frenzyT = 0, frozenT = 0, sootT = 0, gravFlipT = 0, speech = null, idleT = 0, holdT = 0;
-const persist = () => AGO.save("state", { kit, closet, stage, progress, record, coins, owned, hat, room, ownedHats, ownedRooms, bestHits, dreadsDefault: true });
+const persist = () => AGO.save("state", { showMarks, kit, closet, stage, progress, record, coins, owned, hat, room, ownedHats, ownedRooms, bestHits, dreadsDefault: true });
 const dock = document.getElementById("dock");
 new ResizeObserver(() => {
   document.body.style.setProperty("--dock-height", dock.offsetHeight + "px");
@@ -214,7 +271,10 @@ const R = AGO.rand;
 
 function P(x, y, r) { const p = { x, y, ox: x, oy: y, r }; pts.push(p); return p; }
 function L(a, b, k) { sticks.push({ a, b, len: Math.hypot(a.x - b.x, a.y - b.y), k: k ?? 1 }); }
+let invention = null;
+
 function build() {
+  invention = null;
   pts = []; sticks = []; stains = []; frozenT = 0; sootT = 0;
   const cx = S.w / 2, cy = FLOOR() - 172;
   const d = {};
@@ -302,7 +362,7 @@ function markHit(x,y,strength) {
   }
 }
 function reward(strength, x, y, big) {
-  if(strength>=3)markHit(x,y,strength);
+  if(showMarks && strength>=3)markHit(x,y,strength);
   const interrupt=rise>=.8 && rise<2;
   rise=0;
   hits++; combo++; comboT = 1.05; dizzy = Math.min(4, dizzy + strength * .15); idleT = 0;
@@ -328,7 +388,16 @@ function sideOf(x) { return x < center().x ? -1 : 1; }
 function useTool(x, y) {
   idleT = 0;
   const t = tool;
-  const trap=traps.find(item=>item.id===t) || lab.find(item=>item.id===t);
+  const custom=inventions.find(item=>item.id===t);
+  if(custom){
+    const target=center();
+    const from=x<S.w/2 ? S.w-18 : 18;
+    invention={item:custom,x,y,from,side:Math.sign(x-from),age:0,steps:0,done:false,
+      savedX:target.x,savedY:target.y,shotX:from,shotY:y,scored:false};
+    SND.whoosh(.16);
+    return;
+  }
+  const trap=wild.find(item=>item.id===t) || traps.find(item=>item.id===t) || lab.find(item=>item.id===t);
   if(trap){
     const delay=trap.id==="drop" ? .52 : .27;
     devices.push({trap,x,y,count:0,timer:delay,age:0,tail:.65,delay});
@@ -497,6 +566,12 @@ function updateTrap(event,dt){
   let vx=trap.lift===undefined?undefined:direction, vy=trap.lift;
   const phase=event.count*Math.PI/2;
   switch(trap.id){
+    case "gust": vx=.25*Math.sin(event.count);vy=-1;break;
+    case "vines": vx=(x-dummy.chest.x)/115;vy=(y-dummy.chest.y)/115-.24;break;
+    case "hail": vx=R(-.32,.32);vy=1;break;
+    case "quake": vx=event.count%2?.75:-.75;vy=-.65;break;
+    case "sunburst": vy=-.8;break;
+    case "cyclone": vx=Math.cos(event.count*1.2);vy=-.5+.5*Math.sin(event.count);break;
     case "bubble": vx=0;vy=-1;break;
     case "yo": vx=event.count%2?1:-1;vy=-.2;break;
     case "disco": vx=Math.sin(phase);vy=-Math.abs(Math.cos(phase));break;
@@ -524,6 +599,10 @@ function updateTrap(event,dt){
   }
   if(hit){
     if(trap.bounce || trap.id==="jelly")bounce=1.35;
+    if(trap.id==="sunburst")sootT=3;
+    if(trap.id==="quake")bounce=.48;
+    if(trap.id==="cyclone")dizzy=3;
+    if(trap.id==="hail")frozenT=.65;
     if(trap.id==="snow")frozenT=1.4;
     if(trap.id==="disco")dizzy=3;
     SND.thump(.65); shake=.22;
@@ -532,7 +611,114 @@ function updateTrap(event,dt){
   event.count++;
   event.timer+=trap.gap;
 }
+function updateInvention(dt){
+  if(!invention)return;
+  const shot=invention, {item,x,y}=shot;
+  const id=item.id;
+  shot.age+=dt;
+  const age=shot.age;
+  const body=center();
+  const aim=()=>nearestPoint(x,y,180);
+  const once=(at,action)=>{
+    if(age>=at && !shot.done){shot.done=true;action();}
+  };
+  const beat=(first,gap,total,action)=>{
+    if(shot.steps<total && age>=first+gap*shot.steps)action(shot.steps++);
+  };
+  const hit=(px,py,r,power,vx,vy)=>{
+    const landed=pushAll(px,py,r,power,vx,vy);
+    if(landed){
+      reward(Math.max(2,Math.ceil(power/420)),px,py);
+      SND.thump(.45);
+    }
+    return landed;
+  };
+  const effect=(px,py,r=16)=>fx.push({ring:1,x:px,y:py,r,life:.35,color:item.color});
+  const touch=()=>{
+    if(shot.scored)return;
+    shot.scored=hit(shot.shotX,shot.shotY,44,1700,shot.side,-.28);
+    if(shot.scored)effect(shot.shotX,shot.shotY);
+  };
+
+  switch(id){
+    case "rebound":
+      shot.shotX+=shot.side*940*dt;
+      if(shot.shotX<12 || shot.shotX>S.w-12){
+        shot.shotX=AGO.clamp(shot.shotX,12,S.w-12);
+        shot.side*=-1;shot.shotY+=22;shot.scored=false;
+      }
+      touch();break;
+    case "split":
+      shot.shotX+=(x-shot.from)*dt*4;
+      once(.26,()=>{for(const dy of [-44,0,44]){effect(x,y+dy);hit(x,y+dy,57,1100,shot.side,dy/100);}});break;
+    case "rail":
+      shot.shotX+=shot.side*850*dt;
+      shot.shotY=FLOOR()-19;touch();break;
+    case "chord":
+      beat(.13,.22,3,i=>{
+        const limb=[dummy.lha,dummy.rha,dummy.head][i];
+        effect(limb.x,limb.y);
+        if(aim())hit(limb.x,limb.y,46,1200,0,-1);
+        SND.coin(i+3);
+      });break;
+    case "bass":
+      shot.shotX=x+(body.x<x?-1:1)*Math.min(220,age*430);
+      shot.shotY=FLOOR()-28;
+      once(.28,()=>{effect(x,FLOOR()-25);hit(x,FLOOR()-30,245,1850,0,-1);SND.boom(.24);});break;
+    case "bell":
+      shot.shotY=y-Math.max(0,1-age/.42)*170;
+      once(.42,()=>{if(hit(x,y,110,2100,0,1))dizzy=3.5;effect(x,y);SND.clang();});break;
+    case "syrup":
+      for(const foot of [dummy.lft,dummy.rft]){
+        if(Math.abs(foot.x-x)<88 && foot.y>FLOOR()-32){foot.ox=foot.x;foot.oy=foot.y;}
+      }
+      once(.22,()=>hit(x,FLOOR()-36,130,820,0,.4));
+      break;
+    case "soda":
+      beat(.1,.14,6,()=>{effect(x,y);hit(x,y,120,1050,body.x<x?-1:1,-.6);});break;
+    case "popcorn":
+      beat(.2,.16,5,i=>{
+        const px=x+(i-2)*32,py=y-(i%2)*45;
+        effect(px,py);hit(px,py,76,900,(i-2)/3,-1);
+      });break;
+    case "courier":{
+      const target=aim() || dummy.chest;
+      shot.shotX+=(target.x-shot.shotX)*dt*5;
+      shot.shotY+=(target.y-shot.shotY)*dt*5;
+      if(age>.2)touch();
+      break;
+    }
+    case "crab":
+      shot.shotX=x+Math.sin(age*4)*95;
+      once(.28,()=>{shot.scored=hit(x,y,135,850);});
+      if(shot.scored && age>.28 && age<.76)impulse(dummy.hip,Math.cos(age*4)*950,-80);
+      break;
+    case "kite":
+      shot.shotY=y-age*160;
+      once(.24,()=>{shot.scored=hit(x,y,140,1150,0,-.65);});
+      if(shot.scored && age>.24 && age<.83)impulse(dummy.chest,Math.sin(age*5)*720,-1250);
+      break;
+    case "stamp":
+      beat(.12,.66,2,i=>{
+        if(i===0){shot.scored=hit(x,y,140,1800,1,-.65);effect(shot.savedX,shot.savedY);return;}
+        if(!shot.scored)return;
+        const dx=shot.savedX-body.x,dy=shot.savedY-body.y;
+        for(const part of pts){part.x+=dx;part.ox+=dx;part.y+=dy;part.oy+=dy;}
+        clampAll();effect(shot.savedX,shot.savedY);
+      });break;
+    case "clock":
+      beat(.1,.78,2,i=>{
+        if(i===0){shot.scored=hit(x,y,150,680);if(shot.scored)frozenT=.78;return;}
+        if(shot.scored){frozenT=0;hit(body.x,body.y,105,2300,1,-.65);effect(body.x,body.y);}
+      });break;
+    case "moonstep":
+      once(.23,()=>{if(hit(x,y,185,1500,0,-1))gravFlipT=1.25;effect(x,y);});break;
+  }
+  if(age>(id==="syrup"?2.3:1.55))invention=null;
+}
+
 function update(dt) {
+  updateInvention(dt);
   for(const device of devices)updateTrap(device,dt);
   devices=devices.filter(d=>d.tail>0);
   for(const spot of splashes)spot.life-=dt;
@@ -618,7 +804,10 @@ function drawDummy() {
   for (const s of stains) if (s.part === "body" && s.type !== "blush") { ctx.globalAlpha = Math.min(1, s.life); ctx.fillStyle = s.type === "pie" ? "#fff6e0" : "#e8312a"; ctx.beginPath(); ctx.arc(d.chest.x + s.ox, d.chest.y + 20 + s.oy, 16, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
   const h = d.head, ang = Math.atan2(h.y - d.neck.y, h.x - d.neck.x) + Math.PI / 2;
   ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(ang);
-  ctx.fillStyle = felt; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+  const fabric=ctx.createRadialGradient(-10,-14,3,0,0,33);
+  fabric.addColorStop(0,frozen?"#ecffff":"#a46442");
+  fabric.addColorStop(.68,felt);fabric.addColorStop(1,dark);
+  ctx.fillStyle = fabric; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = dark; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = "#7bd3ff"; ctx.fillRect(10, -26, 14, 12); ctx.strokeStyle = "#fff"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.strokeRect(10, -26, 14, 12); ctx.setLineDash([]);
   const isDizzy = dizzy > 1.5;
@@ -675,6 +864,30 @@ function drawDummy() {
 }
 function drawRoom() {
   const F = FLOOR();
+  if(room==="crate"){
+    ctx.save();
+    const w=S.w, edge=Math.min(w*.09,90);
+    const paper=ctx.createRadialGradient(w*.48,F*.52,0,w*.5,F*.5,Math.max(w,F)*.72);
+    paper.addColorStop(0,"#ffe1a2");paper.addColorStop(.72,"#c98949");paper.addColorStop(1,"#854a2d");
+    ctx.fillStyle=paper;ctx.fillRect(-25,-25,w+50,S.h+50);
+    ctx.fillStyle="#69392052";
+    for(const side of [0,w]){
+      const inset=side? w-edge:edge;
+      ctx.beginPath();ctx.moveTo(side,0);ctx.lineTo(inset,76);ctx.lineTo(inset,F-42);ctx.lineTo(side,F);ctx.fill();
+    }
+    ctx.fillStyle="#63371c12";
+    for(let i=0;i<w;i+=5)ctx.fillRect(i,0,1,F);
+    ctx.fillStyle="#fce4ab44";ctx.fillRect(w*.47,0,w*.06,F);
+    ctx.fillStyle="#76412055";ctx.fillRect(edge,F-45,w-2*edge,4);
+    ctx.fillStyle="#b97440";ctx.fillRect(-20,F,w+40,250);
+    ctx.fillStyle="#754121";ctx.fillRect(-20,F,w+40,6);
+    ctx.translate(w*.76,F*.54);ctx.rotate(-.12);
+    ctx.strokeStyle=ctx.fillStyle="#88412c87";ctx.lineWidth=3;
+    ctx.strokeRect(-48,-26,96,52);ctx.textAlign="center";
+    ctx.font="bold 20px monospace";ctx.fillText("↑  ↑",0,-3);
+    ctx.font="bold 12px monospace";ctx.fillText("AG PARCEL",0,15);
+    ctx.restore();return;
+  }
   if(room==="sunset" || room==="aurora"){
     const polar=room==="aurora", t=performance.now()/1000, w=S.w;
     const sky=ctx.createLinearGradient(0,0,0,F);
@@ -776,6 +989,28 @@ function drawDevice(device){
   ctx.shadowColor=trap.color;ctx.shadowBlur=9;
   const dark="#111b32", white="#f2f8ff", c=trap.color;
   switch(trap.id){
+    case "gust": case "vines": case "hail": case "quake": case "sunburst": case "cyclone": {
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6+t*.5, progress=(age*1.6+i/12)%1;
+        const r=trap.radius*.62*progress;
+        ctx.beginPath();
+        if(trap.id==="vines"){
+          ctx.moveTo(Math.cos(a)*80,Math.sin(a)*80);
+          ctx.quadraticCurveTo(Math.sin(t+i)*62,30,dummy.chest.x-x,dummy.chest.y-y);
+        }else if(trap.id==="hail"){
+          ctx.moveTo(i*18-100,progress*220-140);ctx.lineTo(i*18-103,progress*220-126);
+        }else if(trap.id==="quake"){
+          ctx.moveTo(i*22-132,FLOOR()-y);ctx.lineTo(i*22-125,FLOOR()-y-30*progress);ctx.lineTo(i*22-110,FLOOR()-y);
+        }else if(trap.id==="sunburst"){
+          ctx.moveTo(Math.cos(a)*30,Math.sin(a)*30);ctx.lineTo(Math.cos(a)*(50+r),Math.sin(a)*(50+r));
+        }else{
+          ctx.ellipse(Math.sin(t+i)*10,55-progress*155,15+r*.45,7,a*.03,a,a+3.9);
+        }
+        ctx.stroke();
+      }
+      ctx.font="36px system-ui";ctx.textAlign="center";ctx.fillText(trap.icon,0,10);
+      break;
+    }
     case "bumper":
       ctx.scale(1+pulse*.12,1+pulse*.12);
       ring(33);ctx.fillStyle=dark;ctx.fill();ring(25);
@@ -820,6 +1055,34 @@ function drawDevice(device){
   }
   ctx.restore();
 }
+function drawInvention(){
+  if(!invention)return;
+  const {item,x,y,shotX,shotY,age,savedX,savedY}=invention;
+  const id=item.id;
+  let px=x,py=y;
+  ctx.save();
+  ctx.strokeStyle=ctx.fillStyle=item.color;
+  ctx.lineWidth=3;
+  ctx.globalAlpha=.92;
+  if(["rebound","split","rail","bass","courier"].includes(id)){px=shotX;py=shotY;}
+  if(id==="crab")px=shotX;
+  if(id==="bell" || id==="kite")py=shotY;
+  if(id==="kite" || id==="stamp"){
+    ctx.beginPath();ctx.moveTo(id==="stamp"?savedX:px,id==="stamp"?savedY:py);ctx.lineTo(dummy.chest.x,dummy.chest.y);ctx.stroke();
+  }
+  if(id==="syrup"){
+    py=FLOOR()-12;
+    ctx.beginPath();ctx.ellipse(x,py,88,8,0,0,Math.PI*2);ctx.fill();
+  }
+  if(id==="split"){
+    for(const offset of [-1,1]){
+      ctx.beginPath();ctx.moveTo(px-35*invention.side,py);ctx.lineTo(px,py+offset*Math.min(44,age*148));ctx.stroke();
+    }
+  }
+  ctx.font="32px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(item.icon,px,py);
+  ctx.restore();
+}
 function draw() {
   ctx.save(); if (shake > 0) ctx.translate(R(-14, 14) * shake, R(-14, 14) * shake);
   drawRoom();
@@ -834,6 +1097,7 @@ function draw() {
   }
   if (dummy) drawDummy();
   for(const device of devices)drawDevice(device);
+  drawInvention();
   for (const pr of props) if (pr.type !== "hole") drawProp(pr);
   for (const f of fx) if (!f.puddle) drawFx(f);
   ctx.restore();
@@ -884,13 +1148,70 @@ function renderStyle() {
   section("ROOMS", ROOMS, ownedRooms, room, v => { room = v; build(); });
   const p = document.createElement("p"); p.style.fontSize = "13px"; p.textContent = `You have 🪙${coins.toLocaleString()} · Most hits in one go: ${bestHits}`; box.append(p);
 }
-function loop(t) { const dt = Math.min(.025, (t - last) / 1000 || 0); last = t; const open = !document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden; if (!open && dt > 0) update(dt); draw(); requestAnimationFrame(loop); }
-addEventListener("pointerdown", e => { if (!document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden || e.target.closest?.(".ago-bar,#dock,.agr-fab,.agr-back")) return; pointer = { x: e.clientX, y: e.clientY, down: true }; holdT = 0; useTool(e.clientX, e.clientY); });
+const book=document.getElementById("book");
+const grid=document.getElementById("bookGrid");
+const marks=document.getElementById("marks");
+let pageCategory="";
+const categoriesPerPage=6;
+let catalogPage=0;
+function showPage(category="",page=catalogPage){
+  catalogPage=page;
+  pageCategory=category;
+  grid.replaceChildren();
+  const items=category?TOOLS.filter(t=>t.cat===category):TOOLS;
+  const collected=items.filter(t=>owned.includes(t.id)).length;
+  document.getElementById("sectionName").textContent=CATS.find(c=>c[0]===category)?.[1] || "Kit book";
+  document.getElementById("bookBack").disabled=!category;
+  const progressBar=document.getElementById("collection");
+  progressBar.max=items.length;progressBar.value=collected;
+  const status=document.getElementById("bookStatus");
+  status.textContent=collected+" / "+items.length+" collected  ·  "+coins+" coins";
+  marks.textContent="Blood & bruises: "+(showMarks?"On":"Off");
+  const pageCount=Math.ceil(CATS.length/categoriesPerPage);
+  document.getElementById("bookNav").hidden=Boolean(category);
+  document.getElementById("bookNav").style.display=category?"none":"flex";
+  document.getElementById("pageNum").textContent=(page+1)+" / "+pageCount;
+  document.getElementById("prevPage").disabled=page===0;
+  document.getElementById("nextPage").disabled=page>=pageCount-1;
+  function tile(icon,name,info,action,selected,description){
+    const button=document.createElement("button");
+    button.innerHTML="<b>"+icon+"</b>"+name+"<small>"+info+"</small>";
+    if(description){
+      const text=document.createElement("span");
+      text.className="item-tip";text.textContent=description;button.append(text);
+    }
+    button.setAttribute("aria-pressed",String(selected));
+    button.onclick=action;grid.append(button);
+  }
+  if(!category){
+    for(const [id,label] of CATS.slice(page*categoriesPerPage,(page+1)*categoriesPerPage)){
+      const group=TOOLS.filter(t=>t.cat===id);
+      const count=group.filter(t=>owned.includes(t.id)).length;
+      tile(label.split(" ")[0],label.split(" ").slice(1).join(" "),count+" / "+group.length,()=>showPage(id),cat===id);
+    }
+  }else for(const item of items){
+    const have=owned.includes(item.id);
+    tile(item.icon,item.name,have?"Equip":item.price?"Buy · "+item.price:"Free",()=>{
+      if(!have && coins<item.price){status.textContent="Earn "+(item.price-coins)+" more coins for "+item.name;SND.deny();return;}
+      cat=category;renderCats();pick(item);book.close();
+      document.querySelector("#tools [aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
+    },tool===item.id,item.description);
+  }
+  book.scrollTop=0;
+}
+document.getElementById("prevPage").onclick=()=>showPage("",catalogPage-1);
+document.getElementById("nextPage").onclick=()=>showPage("",catalogPage+1);
+marks.onclick=()=>{showMarks=!showMarks;if(!showMarks)build();persist();showPage(pageCategory);};
+document.getElementById("bookOpen").onclick=()=>{showPage();book.showModal();};
+document.getElementById("bookClose").onclick=()=>book.close();
+document.getElementById("bookBack").onclick=()=>showPage();
+function loop(t) { const dt = Math.min(.025, (t - last) / 1000 || 0); last = t; const open = book.open || !document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden; if (!open && dt > 0) update(dt); draw(); requestAnimationFrame(loop); }
+addEventListener("pointerdown", e => { if (!document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden || book.open || e.target.closest?.(".ago-bar,#dock,#bookOpen,#book,.agr-fab,.agr-back")) return; pointer = { x: e.clientX, y: e.clientY, down: true }; holdT = 0; useTool(e.clientX, e.clientY); });
 addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 addEventListener("pointerup", () => { if (drag) { const v = Math.hypot(drag.x - drag.ox, drag.y - drag.oy); if (v > 8) { say(["Wheee!", "AAAH!"], "hey", true); } } drag = null; pointer.down = false; });
 addEventListener("pointercancel", () => { drag = null; pointer.down = false; });
 addEventListener("keydown", e => {
-  if (!document.getElementById("styleOverlay").hidden) return;
+  if (book.open || !document.getElementById("styleOverlay").hidden) return;
   if (e.code === "KeyR") build();
   const n = parseInt(e.key, 10); const list = TOOLS.filter(t => t.cat === cat); if (n >= 1 && n <= list.length) pick(list[n - 1]);
   if (e.code === "Tab") { e.preventDefault(); const i = CATS.findIndex(c => c[0] === cat); cat = CATS[(i + (e.shiftKey ? CATS.length - 1 : 1)) % CATS.length][0]; renderCats(); renderTools(); }
