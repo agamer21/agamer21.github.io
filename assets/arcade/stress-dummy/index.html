@@ -36,7 +36,7 @@ body .arcade-online-peak-floating{top:138px;right:14px}
 <div id="dock"><div id="cats" role="tablist"></div><div id="tools" role="toolbar" aria-label="Tools"></div></div>
 <div class="ago-overlay" id="overlay"><div class="ago-card">
 <div class="ago-eyebrow">COMEBACK EDITION</div><h1>Kick the <span>Izeah</span></h1>
-<p>Izeah gets back up. Catch him mid-rise for bonus coins, chain hits and clear challenges. Try Tricks for wild launches or Style for outfits and arenas.</p>
+<p>Izeah gets back up. Catch him mid-rise for bonus coins, chain hits and clear challenges. Try Tricks for wild launches, Traps for timed hits, or Style for outfits and arenas.</p>
 <button class="ago-play" id="play">LET'S GO</button>
 <div class="ago-result" id="result"></div>
 <div class="ago-controls">Pick a tool at the bottom · Click or tap to use it · Fill the Frenzy bar for double coins<br>Number keys pick tools · R resets Izeah</div>
@@ -110,7 +110,7 @@ const SND = (() => {
 
 // ---------- State ----------
 const S = AGO.canvas(() => setTimeout(() => { if (dummy) clampAll(); })), ctx = S.ctx;
-const CATS = [["hands", "✋ Hands"], ["trick","✨ Tricks"], ["melee", "🏏 Smash"], ["throw", "🥧 Throw"], ["boom", "💣 Boom"], ["power", "⚡ Powers"]];
+const CATS = [["hands", "✋ Hands"], ["trick","✨ Tricks"], ["melee", "🏏 Smash"], ["throw", "🥧 Throw"], ["boom", "💣 Boom"], ["power", "⚡ Powers"], ["trap", "🪤 Traps"]];
 const tricks = [
   ["spring","🌀","Spring",90,0,-1,1850,"#62ffd4"],
   ["spin","🌪️","Twister",280,1,0,2050,"#ba95ff"],
@@ -118,7 +118,18 @@ const tricks = [
   ["pinball","🎱","Pinball",1250,.83,-.75,3300,"#ff639b"],
   ["nova","🌠","Nova",3200,0,0,3850,"#ffda54"]
 ];
+const traps = [
+  {id:"bumper", icon:"🔴", name:"Bumper", price:95, radius:88, power:1450, pulses:3, gap:.36, color:"#ff5876"},
+  {id:"fan", icon:"🪭", name:"Wind Tunnel", price:210, radius:170, power:950, pulses:8, gap:.16, color:"#70eaff", lift:-.6},
+  {id:"drop", icon:"📦", name:"Crate Drop", price:370, radius:112, power:2600, pulses:1, gap:.6, color:"#ffb050", lift:1},
+  {id:"pads", icon:"🦘", name:"Bounce Pads", price:650, radius:140, power:1600, pulses:5, gap:.29, color:"#9efc73", lift:-1, bounce:true},
+  {id:"drum", icon:"🥁", name:"Drum Roll", price:920, radius:220, power:1250, pulses:6, gap:.25, color:"#f486ff"},
+  {id:"riptide", icon:"🌊", name:"Riptide", price:1570, radius:205, power:2300, pulses:5, gap:.35, color:"#63a7ff", lift:-.47},
+  {id:"storm", icon:"⛈️", name:"Storm Cell", price:2850, radius:260, power:2750, pulses:4, gap:.45, color:"#ffde6a", lift:1, flash:true},
+  {id:"reactor", icon:"☄️", name:"Reactor Pulse", price:4900, radius:340, power:3300, pulses:6, gap:.35, color:"#66ffd5", bounce:true}
+];
 const TOOLS = [
+  ...traps.map(trap=>({...trap,cat:"trap"})),
   ...tricks.map(([id,icon,name,price])=>({id,icon,name,price,cat:"trick"})),
   { id: "grab", cat: "hands", icon: "✋", name: "Grab", price: 0 },
   { id: "punch", cat: "hands", icon: "🥊", name: "Punch", price: 0 },
@@ -146,7 +157,7 @@ const TOOLS = [
 const HATS = [["none", "No hat", 0], ["dreads", "Dreads", 0], ["cap", "Cap", 150], ["party", "Party hat", 300], ["crown", "Crown", 1500], ["helmet", "Hard hat", 600], ["chef", "Chef hat", 900], ["headset", "Headphones", 1200]];
 const ROOMS = [["bedroom", "Bedroom", 0], ["yard", "Backyard", 500], ["gym", "Gym", 1000], ["moon", "Moon base (low gravity)", 2500]];
 ROOMS.push(["sunset","Sunset Strip",750],["aurora","Polar Lights",1900]);
-const kits = [["star","Classic",0,"#ff5d73","#3b6cff","★"],["ice","Glacier",180,"#19cbd1","#173476","❄"],["bolt","Voltage",460,"#7939ed","#262440","ϟ"],["fire","Flare",950,"#ed5921","#5a102e","◆"],["king","Royal",2200,"#15162d","#824edd","♛"]];
+const kits = [["star","Black Tee",0,"#191a20","#3b6cff","★"],["ice","Glacier",180,"#19cbd1","#173476","❄"],["bolt","Voltage",460,"#7939ed","#262440","ϟ"],["fire","Flare",950,"#ed5921","#5a102e","◆"],["king","Royal",2200,"#15162d","#824edd","♛"]];
 let save = AGO.load("state", null) || {};
 let coins = save.coins ?? AGO.load("coins", 0), owned = save.owned || AGO.load("owned", ["grab", "punch"]), hat = save.hat || "none", room = save.room || "bedroom", ownedHats = save.ownedHats || ["none"], ownedRooms = save.ownedRooms || ["bedroom"], bestHits = save.bestHits || 0;
 if (!owned.includes("grab")) owned.push("grab");
@@ -154,6 +165,7 @@ if (!ownedHats.includes("dreads")) ownedHats.push("dreads");
 if (!save.dreadsDefault) { hat = "dreads"; save.dreadsDefault = true; }
 let kit=save.kit || "star", closet=save.closet || ["star"];
 let stage=save.stage || 0, progress=save.progress || 0, record=save.record || 0;
+let bruises=[0,0], activeTrap=null;
 let rise=2, anchor=0, bounce=0, pose=[];
 function mission(){
   const tier=Math.floor(stage/4);
@@ -190,7 +202,7 @@ function build() {
   L(d.lsh, d.lel); L(d.lel, d.lha); L(d.rsh, d.rel); L(d.rel, d.rha);
   L(d.hip, d.lhi); L(d.hip, d.rhi); L(d.lhi, d.rhi); L(d.lhi, d.chest, .3); L(d.rhi, d.chest, .3);
   L(d.lhi, d.lkn); L(d.lkn, d.lft); L(d.rhi, d.rkn); L(d.rkn, d.rft);
-  dummy = d; props = [];
+  dummy = d; props = []; bruises=[0,0]; activeTrap=null; fx=[];
   pose=pts.map(p=>[p.x-cx,p.y-cy]);
   anchor=cx; rise=2; drag=null; bounce=gravFlipT=0;
 }
@@ -244,7 +256,20 @@ function say(text, voice = "ow", force) {
   speech = { text: Array.isArray(text) ? text[Math.floor(Math.random() * text.length)] : text, life: 1.6 };
   SND.voice(voice);
 }
+function markHit(x,y,strength) {
+  const h=dummy.head, angle=Math.atan2(h.y-dummy.neck.y,h.x-dummy.neck.x)+Math.PI/2;
+  const dx=x-h.x, dy=y-h.y;
+  if(dx*dx+dy*dy>43*43)return;
+  const localX=dx*Math.cos(angle)+dy*Math.sin(angle);
+  const localY=-dx*Math.sin(angle)+dy*Math.cos(angle);
+  const eye=localX<0?0:1;
+  if(localY<12)bruises[eye]=Math.min(1,bruises[eye]+(strength<7?.38:.7));
+  for(let i=0;i<Math.min(14,4+strength);i++){
+    fx.push({x:h.x,y:h.y+8,vx:R(-110,110),vy:R(-135,15),life:.57,c:i%2?"#8a1028":"#d22d46",s:R(2,4)});
+  }
+}
 function reward(strength, x, y, big) {
+  if(strength>=3)markHit(x,y,strength);
   const interrupt=rise>=.8 && rise<2;
   rise=0;
   hits++; combo++; comboT = 1.05; dizzy = Math.min(4, dizzy + strength * .15); idleT = 0;
@@ -270,6 +295,13 @@ function sideOf(x) { return x < center().x ? -1 : 1; }
 function useTool(x, y) {
   idleT = 0;
   const t = tool;
+  const trap=traps.find(item=>item.id===t);
+  if(trap){
+    activeTrap={trap,x,y,count:0,timer:trap.id==="drop"?.48:.16};
+    fx.push({ring:1,x,y,r:trap.radius*.45,life:.35,color:trap.color});
+    SND.whoosh(.2);
+    return;
+  }
   const move=tricks.find(a=>a[0]===t);
   if(move){
     const [,,,price,dx,dy,power,color]=move;
@@ -419,7 +451,29 @@ function updateProps(dt) {
 }
 function splatFx(x, y, type) { const c = type === "pie" ? "#fff6e0" : "#e8312a"; for (let i = 0; i < 18; i++) fx.push({ x, y, vx: R(-260, 260), vy: R(-280, 40), life: .6, c, s: R(3, 7) }); fx.push({ puddle: 1, x, y: Math.min(y, FLOOR()), c, life: 4, r: R(18, 30) }); }
 
+function updateTrap(dt){
+  if(!activeTrap)return;
+  const event=activeTrap, {trap,x,y}=event;
+  event.timer-=dt;
+  if(event.timer>0)return;
+  if(trap.flash)flash=.22;
+  const direction=trap.lift===1?0:-sideOf(x);
+  const hit=pushAll(x,y,trap.radius,trap.power,trap.lift===undefined?undefined:direction,trap.lift);
+  fx.push({ring:1,x,y,r:18,life:.35,color:trap.color,big:trap.radius>200});
+  for(let i=0;i<14;i++){
+    fx.push({x,y,vx:R(-430,430),vy:R(-240,20),life:.54,c:trap.color,s:R(3,6)});
+  }
+  if(hit){
+    if(trap.bounce)bounce=1.35;
+    SND.thump(.65); shake=.22;
+    reward(Math.floor(trap.power/330),x,y);
+  }
+  event.count++;
+  if(event.count>=trap.pulses)activeTrap=null;
+  else event.timer+=trap.gap;
+}
 function update(dt) {
+  updateTrap(dt);
   physics(dt); updateProps(dt);
   for (const f of fx) {
     if (f.suck) { f.x += (f.tx - f.x) * dt * 6; f.y += (f.ty - f.y) * dt * 6; }
@@ -456,8 +510,9 @@ function drawHat(kind) {
     const sway = Math.sin(performance.now() / 260) * 3;
     ctx.fillStyle = "#2a1a10"; ctx.beginPath(); ctx.arc(0, -4, 34, Math.PI * 1.02, Math.PI * 1.98); ctx.lineTo(30, -12); ctx.quadraticCurveTo(0, -30, -30, -12); ctx.fill();
     const roots = [[-30, -10, 52], [-26, -20, 56], [-19, -28, 50], [-10, -33, 34], [0, -35, 26], [10, -33, 34], [19, -28, 50], [26, -20, 56], [30, -10, 52]];
-    for (const [rx, ry, len] of roots) {
+    for (const [rx, ry, baseLength] of roots) {
       const side = Math.sign(rx) || 0, out = side * 10;
+      const len=baseLength+(Math.abs(rx)>=19?12:3);
       const ex = rx + out + g.x * len + sway, ey = ry + g.y * len;
       const cx = rx + out * 1.4, cy = ry + g.y * len * .35;
       for (const [w, col] of [[9, "#2a1a10"], [6, "#4a2e1a"]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke(); }
@@ -476,10 +531,21 @@ function drawHat(kind) {
 function drawDummy() {
   const d = dummy, frozen = frozenT > 0, soot = sootT > 0 ? Math.min(1, sootT / 2) : 0;
   const outfit=kits.find(a=>a[0]===kit)||kits[0];
-  const felt = frozen ? "#bde8ff" : "#87482f", dark = frozen ? "#7fc3e8" : "#57291e", shirt = frozen ? "#a8dcff" : outfit[3], pants = frozen ? "#9fd0ff" : outfit[4];
+  const felt = frozen ? "#bde8ff" : "#79412d", dark = frozen ? "#7fc3e8" : "#4b241a", shirt = frozen ? "#a8dcff" : outfit[3], pants = frozen ? "#9fd0ff" : outfit[4];
   ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(d.hip.x, FLOOR() + 4, 70 * AGO.clamp(1 - (FLOOR() - d.hip.y) / 600, .3, 1), 10, 0, 0, Math.PI * 2); ctx.fill();
   limb(d.lhi, d.lkn, 22, pants); limb(d.lkn, d.lft, 20, pants); limb(d.rhi, d.rkn, 22, pants); limb(d.rkn, d.rft, 20, pants);
-  for (const f of [d.lft, d.rft]) { ctx.fillStyle = "#2b2f3a"; ctx.beginPath(); ctx.arc(f.x, f.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f.x, f.y + 6, 9, 0, Math.PI); ctx.fill(); }
+  for(const [foot,knee,side] of [[d.lft,d.lkn,-1],[d.rft,d.rkn,1]]){
+    ctx.save();
+    ctx.translate(foot.x,foot.y);
+    ctx.rotate(Math.atan2(foot.y-knee.y,foot.x-knee.x)-Math.PI/2);
+    ctx.scale(side,1);
+    ctx.fillStyle="#14151a";ctx.beginPath();ctx.roundRect(-12,-13,22,22,6);ctx.fill();
+    ctx.beginPath();ctx.roundRect(-12,1,33,12,6);ctx.fill();
+    ctx.fillStyle="#d94357";ctx.beginPath();ctx.roundRect(-9,-10,13,12,3);ctx.roundRect(5,2,12,6,3);ctx.fill();
+    ctx.fillStyle="#f4f0eb";ctx.beginPath();ctx.roundRect(-12,9,33,4,2);ctx.fill();
+    for(let i=0;i<3;i++)ctx.fillRect(1+i*4,-4+i*2,5,1.5);
+    ctx.restore();
+  }
   limb(d.chest, d.hip, 46, shirt); limb(d.lsh, d.rsh, 30, shirt);
   ctx.save(); ctx.translate((d.chest.x + d.hip.x) / 2, (d.chest.y + d.hip.y) / 2); ctx.rotate(Math.atan2(d.hip.y - d.chest.y, d.hip.x - d.chest.x) - Math.PI / 2); ctx.fillStyle = "#fff"; ctx.font = "900 18px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(outfit[5], 0, 0); ctx.restore();
   limb(d.lsh, d.lel, 18, shirt); limb(d.lel, d.lha, 16, felt); limb(d.rsh, d.rel, 18, shirt); limb(d.rel, d.rha, 16, felt);
@@ -494,13 +560,22 @@ function drawDummy() {
   ctx.fillStyle = "#7bd3ff"; ctx.fillRect(10, -26, 14, 12); ctx.strokeStyle = "#fff"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.strokeRect(10, -26, 14, 12); ctx.setLineDash([]);
   const isDizzy = dizzy > 1.5;
   for (const ex of [-11, 11]) {
-    ctx.fillStyle = "#2b2f3a"; ctx.beginPath(); ctx.arc(ex, -4, 7, 0, Math.PI * 2); ctx.fill();
+    const bruise=bruises[ex<0?0:1];
+    if(bruise>0){
+      ctx.fillStyle="rgba(52,22,68,"+bruise*.93+")";
+      ctx.beginPath();ctx.ellipse(ex,-2,10,9,ex*.028,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle = "#23222e"; ctx.beginPath(); ctx.arc(ex, -4, 7, 0, Math.PI * 2); ctx.fill();
     if (isDizzy) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - 4, -8); ctx.lineTo(ex + 4, 0); ctx.moveTo(ex + 4, -8); ctx.lineTo(ex - 4, 0); ctx.stroke(); }
     else { ctx.fillStyle = felt; ctx.fillRect(ex - 3, -6, 2, 2); ctx.fillRect(ex + 1, -6, 2, 2); ctx.fillRect(ex - 3, -2, 2, 2); ctx.fillRect(ex + 1, -2, 2, 2); }
   }
   ctx.strokeStyle = "#5a2a1a"; ctx.lineWidth = 2.5; ctx.beginPath();
   if (speech) { ctx.ellipse(0, 14, 7, 6 + Math.sin(performance.now() / 50) * 2, 0, 0, Math.PI * 2); } else if (isDizzy) { ctx.moveTo(-8, 13); for (let i = -8; i <= 8; i += 4) ctx.lineTo(i, 13 + (i % 8 ? 3 : -1)); } else { ctx.arc(0, 10, 9, .2, Math.PI - .2); }
   ctx.stroke();
+  ctx.fillStyle="#241711";
+  ctx.beginPath();ctx.ellipse(0,24,7,4,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#241711";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-5,9);ctx.quadraticCurveTo(0,6,5,9);ctx.stroke();
   const blush = stains.some(s => s.type === "blush");
   ctx.fillStyle = blush ? "rgba(255,60,60,.65)" : "rgba(255,120,120,.4)"; ctx.beginPath(); ctx.arc(-19, 8, blush ? 8 : 5, 0, Math.PI * 2); ctx.arc(19, 8, blush ? 8 : 5, 0, Math.PI * 2); ctx.fill();
   for (const s of stains) if (s.part === "head") { ctx.globalAlpha = Math.min(1, s.life); ctx.fillStyle = s.type === "pie" ? "#fff6e0" : "#e8312a"; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ctx.arc(s.ox + Math.cos(a) * 10, s.oy + Math.sin(a) * 10, s.type === "pie" ? 12 : 8, 0, Math.PI * 2); } ctx.fill(); if (s.type === "pie") { ctx.fillStyle = "#ff3d6e"; ctx.beginPath(); ctx.arc(s.ox, s.oy - 6, 4, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
