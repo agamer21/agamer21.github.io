@@ -1,14 +1,19 @@
 // OpenKrillion Party Dive: real-time multiplayer for a static site.
-// Players connect peer to peer over WebRTC (PeerJS). The free PeerJS cloud
-// server only brokers the first handshake for a room code; game traffic goes
+// Players talk through a free public MQTT broker over secure WebSocket, so it
+// works on phones and strict networks where direct browser links are blocked.
+// Room code = topic name. // server only brokers the first handshake for a room code; game traffic goes
 // directly between browsers. The host's browser runs the clock and scoring.
-import { Peer } from 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm';
+import mqttLib from 'https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.esm.js';
 import { TIERS, matchAnswer, ROUND_MS, PREVIEW_MS, ROUNDS } from '../rules.mjs';
 import { tierImage } from '../presentation.mjs';
 
 const BANK = new URL('../bank/', import.meta.url);
 const PLAN = ['word', 'word', 'word', 'category', 'category', 'geo', '*'];
-const PREFIX = 'agamer21-okparty-';
+const mqtt = mqttLib.connect ? mqttLib : mqttLib.default;
+const QS = new URLSearchParams(location.search);
+// Two public brokers; the room code's first letter says which one the host used.
+const BROKERS = QS.get('broker') ? [QS.get('broker')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const topic = (code, leaf) => `agamer21/okparty/v1/${code}/${leaf}`;
 const REVEAL_MS = 9000;
 const MAX_PLAYERS = 12;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -53,9 +58,8 @@ let endsAt = 0;            // local clock deadline for the current phase
 let me = null;             // my player id
 let isHost = false;
 let roomCode = '';
-let peer = null;
-let hostConn = null;       // client side: connection to host
-const conns = new Map();   // host side: player id -> DataConnection
+let client = null;         // MQTT client
+let joined = false;        // client side: host has welcomed me
 let lastKey = '';
 let lockedRound = -1;      // round I've already scored in
 
@@ -69,7 +73,7 @@ function startError(msg) { const e = $('start-error'); e.textContent = msg; e.hi
 const hostTimer = { id: 0 };
 function broadcast() {
   const msg = { t: 'state', s: state, remaining: Number.isFinite(endsAt) ? Math.max(0, Math.round(endsAt - Date.now())) : 0 };
-  for (const c of conns.values()) if (c.open) { try { c.send(msg); } catch (e) { console.warn('send failed', e); } }
+  pub('down', msg);
   applyState(state, msg.remaining);
 }
 function setPhase(phase, ms) {
@@ -112,78 +116,128 @@ function hostTick() {
     else { state.round += 1; setPhase('ready', PREVIEW_MS); }
   }
 }
-function hostOnConnection(conn) {
-  conn.on('data', msg => {
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.t === 'hello') {
-      if (state.players.filter(p => p.online).length >= MAX_PLAYERS) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return; }
-      const name = cleanName(msg.name);
-      let p = state.players.find(x => x.id === conn.peer);
-      if (!p) { p = { id: conn.peer, name, score: 0, results: [], online: true }; state.players.push(p); }
-      p.online = true; p.name = name;
-      conns.set(conn.peer, conn);
-      conn.send({ t: 'welcome', id: conn.peer });
-      broadcast();
-    } else if (msg.t === 'answer') hostAnswer(conn.peer, msg.round, msg.answer);
+// ---------- transport ----------
+const myClientId = 'c' + Array.from(crypto.getRandomValues(new Uint8Array(8)), n => (n % 36).toString(36)).join('');
+const validId = id => typeof id === 'string' && /^[a-z0-9]{6,16}$/.test(id);
+function pub(leaf, obj, retain = false) {
+  if (!client) return;
+  try { client.publish(topic(roomCode, leaf), JSON.stringify(obj), { qos: 0, retain }); } catch (e) { console.warn('publish failed', e); }
+}
+function connectBroker(url, options = {}) {
+  return new Promise((resolve, reject) => {
+    const c = mqtt.connect(url, { clean: true, keepalive: 15, reconnectPeriod: 2000, connectTimeout: 8000, clientId: myClientId + Math.random().toString(36).slice(2, 6), ...options });
+    const timer = setTimeout(() => { c.end(true); reject(new Error('timeout')); }, 10000);
+    c.once('connect', () => { clearTimeout(timer); resolve(c); });
+    c.once('error', e => { clearTimeout(timer); c.end(true); reject(e); });
   });
-  conn.on('close', () => {
-    conns.delete(conn.peer);
-    const p = state.players.find(x => x.id === conn.peer);
+}
+let clientTimers = [];
+function leaveRoom() {
+  clientTimers.forEach(clearInterval); clientTimers = [];
+  if (client) { try { client.end(true); } catch { /* already closed */ } }
+  client = null; joined = false; isHost = false; me = null; state = null; lastKey = '';
+  clearInterval(hostTimer.id);
+}
+
+// ---------- host ----------
+function hostHandle(msg) {
+  if (!msg || typeof msg !== 'object' || !validId(msg.id)) return;
+  if (msg.t === 'hello') {
+    let p = state.players.find(x => x.id === msg.id);
+    if (!p && state.players.filter(x => x.online).length >= MAX_PLAYERS) { pub('down', { t: 'full', to: msg.id }); return; }
+    if (!p) { p = { id: msg.id, name: cleanName(msg.name), score: 0, results: [], online: true }; state.players.push(p); }
+    p.online = true; p.name = cleanName(msg.name);
+    pub('down', { t: 'welcome', to: msg.id });
+    broadcast();
+  } else if (msg.t === 'answer') hostAnswer(msg.id, msg.round, msg.answer);
+  else if (msg.t === 'bye') {
+    const p = state.players.find(x => x.id === msg.id);
     if (!p) return;
     if (state.phase === 'lobby' || state.phase === 'over') state.players = state.players.filter(x => x !== p);
     else p.online = false;
     broadcast();
-  });
+  }
 }
-function makeCode() { return Array.from(crypto.getRandomValues(new Uint8Array(5)), n => CODE_CHARS[n % CODE_CHARS.length]).join(''); }
-function host(name, attempt = 0) {
-  roomCode = makeCode();
+const makeCode = brokerIndex => {
+  const pool = [...CODE_CHARS].filter((_, i) => i % BROKERS.length === brokerIndex);
+  const first = pool[crypto.getRandomValues(new Uint8Array(1))[0] % pool.length];
+  return first + Array.from(crypto.getRandomValues(new Uint8Array(4)), n => CODE_CHARS[n % CODE_CHARS.length]).join('');
+};
+const brokerFor = code => BROKERS[CODE_CHARS.indexOf(code[0]) % BROKERS.length];
+async function host(name) {
+  leaveRoom();
   net('Opening a room…');
-  peer = new Peer(PREFIX + roomCode);
-  peer.on('open', () => {
-    isHost = true; me = 'host';
-    state = { phase: 'lobby', round: 0, promptIds: [], players: [{ id: me, name, score: 0, results: [], online: true }] };
-    endsAt = Infinity;
-    peer.on('connection', hostOnConnection);
-    hostTimer.id = setInterval(hostTick, 200);
-    history.replaceState(null, '', '?room=' + roomCode);
-    net('Room open. Share the code. Keep this tab open: you are the host.');
-    broadcast();
+  for (let i = 0; i < BROKERS.length && !client; i++) {
+    roomCode = makeCode(i);
+    try {
+      client = await connectBroker(BROKERS[i], { will: { topic: topic(roomCode, 'down'), payload: JSON.stringify({ t: 'closed' }), qos: 0 } });
+    } catch (e) { console.warn('broker failed', BROKERS[i], e); }
+  }
+  if (!client) { startError('Could not reach the game relay. Check your connection and try again.'); net(''); return; }
+  isHost = true; me = 'host';
+  state = { phase: 'lobby', round: 0, promptIds: [], players: [{ id: me, name, score: 0, results: [], online: true }] };
+  endsAt = Infinity;
+  client.on('message', (tp, payload) => {
+    if (tp !== topic(roomCode, 'up')) return;
+    let msg; try { msg = JSON.parse(payload.toString()); } catch { return; }
+    hostHandle(msg);
   });
-  peer.on('error', err => {
-    if (err.type === 'unavailable-id' && attempt < 4) { peer.destroy(); host(name, attempt + 1); return; }
-    if (!isHost) { startError('Could not open a room: ' + (err.message || err.type)); net(''); show('start'); }
-    else net('Connection problem: ' + (err.message || err.type));
-  });
-  peer.on('disconnected', () => { if (isHost && !peer.destroyed) peer.reconnect(); });
+  client.subscribe(topic(roomCode, 'up'));
+  client.on('reconnect', () => net('Reconnecting to the relay…'));
+  client.on('connect', () => { net('Room open. Keep this tab open: you are the host.'); broadcast(); });
+  hostTimer.id = setInterval(() => { hostTick(); if (Date.now() - lastBeat > 5000) { lastBeat = Date.now(); pub('down', { t: 'hb' }); } }, 200);
+  history.replaceState(null, '', '?room=' + roomCode + (QS.get('broker') ? '&broker=' + encodeURIComponent(QS.get('broker')) : ''));
+  net('Room open. Share the code. Keep this tab open: you are the host.');
+  broadcast();
 }
+let lastBeat = 0;
 
 // ---------- client ----------
-function join(name, code) {
+async function join(name, code) {
+  leaveRoom();
   roomCode = code;
   net('Looking for room ' + code + '…');
-  peer = new Peer();
-  peer.on('open', () => {
-    hostConn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
-    const timeout = setTimeout(() => { if (!me) { startError('Room ' + code + ' did not answer. Check the code, or the host may have left.'); net(''); } }, 12000);
-    hostConn.on('open', () => hostConn.send({ t: 'hello', name }));
-    hostConn.on('data', msg => {
-      if (msg?.t === 'welcome') { me = msg.id; clearTimeout(timeout); history.replaceState(null, '', '?room=' + code); net('Connected to room ' + code + '.'); }
-      else if (msg?.t === 'full') { startError('That room is full.'); net(''); }
-      else if (msg?.t === 'state') applyState(msg.s, msg.remaining);
-    });
-    hostConn.on('close', () => { if (me) { net('The host left, so the room closed.'); state = null; me = null; show('start'); startError('The host closed the room.'); } });
+  try {
+    client = await connectBroker(brokerFor(code), { will: { topic: topic(code, 'up'), payload: JSON.stringify({ t: 'bye', id: myClientId }), qos: 0 } });
+  } catch (e) { startError('Could not reach the game relay. Check your connection and try again.'); net(''); return; }
+  let welcomed = false, lastSeen = Date.now();
+  const mine = client;
+  const stop = () => { clearInterval(knock); clearInterval(watch); };
+  const fail = msg => { if (welcomed) return; stop(); startError(msg); net(''); if (client === mine) leaveRoom(); };
+  const closed = () => { stop(); net('The host left, so the room closed.'); if (client === mine) leaveRoom(); show('start'); startError('The host closed the room.'); };
+  client.on('message', (tp, payload) => {
+    if (tp !== topic(code, 'down')) return;
+    let msg; try { msg = JSON.parse(payload.toString()); } catch { return; }
+    if (msg.t === 'welcome' && msg.to === myClientId) {
+      welcomed = true; joined = true; me = myClientId; lastSeen = Date.now(); clearInterval(knock);
+      net('Connected to room ' + code + '.');
+      history.replaceState(null, '', '?room=' + code + (QS.get('broker') ? '&broker=' + encodeURIComponent(QS.get('broker')) : ''));
+    } else if (msg.t === 'full' && msg.to === myClientId) fail('That room is full.');
+    else if (msg.t === 'closed') { if (welcomed) closed(); }
+    else if ((msg.t === 'state' || msg.t === 'hb') && joined) { lastSeen = Date.now(); if (msg.t === 'state') applyState(msg.s, msg.remaining); }
   });
-  peer.on('error', err => {
-    if (err.type === 'peer-unavailable') startError('No room with code ' + code + '. Check the code and try again.');
-    else startError('Connection problem: ' + (err.message || err.type));
-    net('');
-  });
+  client.on('connect', () => { if (welcomed) pub('up', { t: 'hello', id: myClientId, name }); }); // after a dropped connection
+  // no retained messages on free brokers, so knock until the host answers
+  const started = Date.now();
+  const knock = setInterval(() => {
+    if (welcomed) return clearInterval(knock);
+    if (Date.now() - started > 9000) return fail('No room with code ' + code + ' answered. Check the code, and make sure the host still has the page open.');
+    pub('up', { t: 'hello', id: myClientId, name });
+  }, 1500);
+  const watch = setInterval(() => { if (welcomed && Date.now() - lastSeen > 20000) closed(); }, 4000);
+  clientTimers.push(knock, watch);
+  client.subscribe(topic(code, 'down'), () => pub('up', { t: 'hello', id: myClientId, name }));
 }
 function sendAnswer(round, answer) {
   if (isHost) hostAnswer(me, round, answer);
-  else if (hostConn?.open) hostConn.send({ t: 'answer', round, answer });
+  else pub('up', { t: 'answer', id: myClientId, round, answer });
 }
+// tell the room when this tab closes (a clean disconnect skips the broker's last-will message)
+window.addEventListener('pagehide', () => {
+  if (!client) return;
+  if (isHost) pub('down', { t: 'closed' });
+  else if (joined) pub('up', { t: 'bye', id: myClientId });
+});
 
 // ---------- rendering ----------
 function playersList(el, compact) {
@@ -271,12 +325,11 @@ function ensureName() {
   $('name').value = name; writeLS('ok:party:name', name);
   return name;
 }
-$('host-btn').addEventListener('click', () => { startError(''); if (peer) peer.destroy(); host(ensureName()); });
+$('host-btn').addEventListener('click', () => { startError(''); host(ensureName()); });
 $('join-form').addEventListener('submit', e => {
   e.preventDefault(); startError('');
   const code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 5) { startError('Room codes are 5 characters.'); return; }
-  if (peer) peer.destroy();
   join(ensureName(), code);
 });
 $('go-btn').addEventListener('click', hostStart);
