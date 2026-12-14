@@ -258,3 +258,6 @@ body[data-phase="done"] .results {
   border: 1px solid #395571;
   font: inherit;
 }
+
+.party-cta{display:block;margin:14px auto 0;text-align:center;text-decoration:none;background:#0c192a;border:2px solid var(--gold);color:var(--gold);padding:12px 10px 10px;font-size:22px;letter-spacing:.12em;box-shadow:0 0 18px #ffd16633}
+.party-cta:hover{background:#142e48;color:#fff}
