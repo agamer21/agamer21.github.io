@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const starts = {easy:500, medium:200, hard:100};
 const games = [
   ["Blackjack","♠","Get closer to 21 than the dealer without going over. Aces count as 1 or 11. The dealer stands on all 17s. A natural pays 3:2. A tie returns your bet. Double takes one more card and ends your turn."],
-  ["Plinko","∴","Drop a ball through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
+  ["Plinko","∴","Choose 1–20 balls. Your chip is the bet per ball. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
   ["Slots","7","One payline. All five symbols are equally likely. Three 7s return 40×, any other triple returns 12×, and any pair returns 1×. All other spins lose the bet."],
   ["Poker","♦","Five-card draw. Hold the cards you want, then draw once. Returns include the bet.\nRoyal flush 250× · Straight flush 50×\nFour of a kind 25× · Full house 9×\nFlush 6× · Straight 4× · Three of a kind 3×\nTwo pair 2× · Pair of jacks or higher 1×"],
   ["Roulette","◎","Pick red or black for a 2× return, or green zero for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
@@ -82,11 +82,21 @@ function ui(){
     button("actions","Start over",restart,true);
   }else if(game===4){
     ["Red","Black","Zero"].forEach((color,i)=>button("actions",color,()=>spinWheel(i),i===0));
+  }else if(game===1){
+    const count=document.createElement("select");
+    count.setAttribute("aria-label","Balls per drop");
+    const max=Math.min(20,Math.floor(cash/bank().bet));
+    ballCount=Math.min(max,ballCount);
+    for(let n=1;n<=max;n++)count.add(new Option(n+(n===1?" ball":" balls"),n));
+    count.value=ballCount;
+    count.onchange=()=>{ballCount=Number(count.value);ui()};
+    $("actions").append(count);
+    button("actions","Drop · "+money(ballCount*bank().bet),start,true);
   }else button("actions",["Deal","Drop ball","Spin","Deal"][game],start,true);
 }
-function settle(label,multiple){
-  const account=bank(),bet=account.round.bet,net=bet*(multiple-1);
-  account.cash+=bet*multiple;
+function settle(label,multiple,returnAmount){
+  const account=bank(),bet=account.round.bet,net=(returnAmount??bet*multiple)-bet;
+  account.cash+=net+bet;
   account.history.unshift({name:games[game][0],net});
   account.history.length=Math.min(6,account.history.length);
   account.round=null;save();
@@ -97,9 +107,10 @@ function finish(message){
 }
 function begin(){
   const account=bank();
-  if(busy||account.round||account.bet>account.cash)return false;
-  account.cash-=account.bet;
-  account.round={game,bet:account.bet};
+  const bet=account.bet*(game===1?ballCount:1);
+  if(busy||account.round||bet>account.cash)return false;
+  account.cash-=bet;
+  account.round={game,bet};
   $("message").textContent="";
   sound();return true;
 }
@@ -193,8 +204,9 @@ async function spin(){
   }
   finish(message);
 }
+let ballCount=1;
 const bins=[10,3,1.5,.75,.25,.75,1.5,3,10];
-function board(ball){
+function board(points){
   let canvas=$("board");
   if(!canvas){
     $("scene").innerHTML='<canvas id="board" width="1140" height="760" aria-label="Plinko board"></canvas>';
@@ -212,23 +224,39 @@ function board(ball){
     c.beginPath();c.roundRect(x-27,330,54,36,7);c.fill();
     c.fillStyle=n>=2?"#252016":"#ffefcf";c.font="bold 15px Arial";c.textAlign="center";c.fillText(n+"×",x,353);
   });
-  if(ball){circle(ball.x,ball.y,10,"#ff8055");circle(ball.x-3,ball.y-3,3,"#ffe6c7")}
+  for(const ball of Array.isArray(points)?points:[points]){circle(ball.x,ball.y,10,"#ff8055");circle(ball.x-3,ball.y-3,3,"#ffe6c7")}
 }
 async function drop(){
-  const path=Array.from({length:8},()=>random(2));
-  const mult=bins[path.reduce((a,b)=>a+b,0)],message=settle(mult+"× pocket",mult);
-  let x=285;
-  for(let row=0;row<8;row++){
-    const dx=path[row]?29:-29;
-    sound();
-    for(let i=0;i<10;i++){
-      const t=i/10;
-      board({x:x+dx*t,y:24+row*37+37*t-65*t*(1-t)});
-      await pause(18);
-    }
-    x+=dx;
+  const balls=Array.from({length:ballCount},()=>{
+    const steps=[0];
+    for(let row=0;row<8;row++)steps.push(steps[row]+random(2));
+    return steps;
+  });
+  const returns=balls.reduce((total,path)=>total+bank().bet*bins[path[8]],0);
+  const label=ballCount===1?bins[balls[0][8]]+"× pocket":ballCount+" balls · Returned "+money(returns);
+  const message=settle(label,0,returns);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const startTime=performance.now();
+  const duration=1440+(ballCount-1)*105;
+  let lastRow=-1;
+  while(!reduced){
+    const elapsed=performance.now()-startTime;
+    if(elapsed>=duration)break;
+    const positions=[];
+    balls.forEach((path,i)=>{
+      const progress=(elapsed-i*105)/180;
+      if(progress<0 || progress>=8)return;
+      const row=Math.floor(progress),t=progress-row;
+      const x=285+(path[row]-row/2)*58+(path[row+1]-path[row]-.5)*58*t;
+      positions.push({x,y:24+progress*37-65*t*(1-t)});
+    });
+    if(Math.floor(elapsed/180)!==lastRow){sound();lastRow=Math.floor(elapsed/180)}
+    board(positions);
+    await new Promise(requestAnimationFrame);
   }
-  board({x,y:318});finish(message);
+  const stacks=Array(9).fill(0);
+  board(balls.map(path=>({x:285+(path[8]-4)*58,y:318-11*stacks[path[8]]++})));
+  finish(message);
 }
 const pockets=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 function wheel(index){
@@ -266,7 +294,7 @@ function show(){
   $("scene").replaceChildren();
   const r=bank().round;
   $("title").textContent=games[game][0];
-  $("message").textContent=["Pick a chip and deal a hand.","Choose your bet and drop a ball.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
+  $("message").textContent=["Pick a chip and deal a hand.","Choose a chip per ball and the number of balls.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
   if(game===0){
     if(r){blackjack(r);$("message").textContent="Hit, stand or double down."}
     else $("scene").innerHTML='<div class="hand">'+card(null)+card(null)+'</div><div class="rule">Blackjack pays 3 to 2</div><div class="hand">'+card(12)+card(22)+'</div>';

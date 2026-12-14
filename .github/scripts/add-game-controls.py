@@ -30,6 +30,8 @@ custom_controls = {
     "assets/arcade/launch/crossy-road.html",
     "assets/arcade/launch/hill-climb-racing-2.html",
 }
+# The Casino classics also use the arcade return and fullscreen controls.
+catalog.feed((root / "assets/arcade/casino/index.html").read_text(encoding="utf-8"))
 paths = (catalog.paths | {"geometry-dash/official.html"}) - custom_controls
 style = b'<link rel="stylesheet" href="/assets/arcade/game-controls.css">'
 script = b'<script type="module" src="/assets/arcade/game-controls.js"></script>'
