@@ -1,0 +1,2 @@
+Source: https://github.com/prateek121/90s-games/tree/96fdf68eb30404d315bcb77bde3b2585c7e9844d
+MIT License. Games added to AG Arcade from the upstream HTML builds.

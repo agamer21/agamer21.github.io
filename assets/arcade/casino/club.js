@@ -1,0 +1,302 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const starts = {easy:500, medium:200, hard:100};
+const games = [
+  ["Blackjack","♠","Get closer to 21 than the dealer without going over. Aces count as 1 or 11. The dealer stands on all 17s. A natural pays 3:2. A tie returns your bet. Double takes one more card and ends your turn."],
+  ["Plinko","∴","Drop a ball through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
+  ["Slots","7","One payline. All five symbols are equally likely. Three 7s return 40×, any other triple returns 12×, and any pair returns 1×. All other spins lose the bet."],
+  ["Poker","♦","Five-card draw. Hold the cards you want, then draw once. Returns include the bet.\nRoyal flush 250× · Straight flush 50×\nFour of a kind 25× · Full house 9×\nFlush 6× · Straight 4× · Three of a kind 3×\nTwo pair 2× · Pair of jacks or higher 1×"],
+  ["Roulette","◎","Pick red or black for a 2× return, or green zero for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
+];
+const key="agArcade.casino.v1";
+let state={level:"easy",sound:true,banks:{}};
+try {
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved && Object.hasOwn(starts,saved.level) && saved.banks) state=saved;
+} catch {}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state))}
+  catch{$("storage").textContent="Saving unavailable"}
+}
+function bank(){
+  return state.banks[state.level] ??= {cash:starts[state.level],history:[],bet:10,round:null};
+}
+let game=bank().round?.game??0, busy=false, audio;
+const money=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(n)?0:2, maximumFractionDigits:2});
+const random=n=>{
+  const data=new Uint32Array(1);
+  do{crypto.getRandomValues(data)}while(data[0]>=4294967296-4294967296%n);
+  return data[0]%n;
+};
+function sound(high=false){
+  if(!state.sound || !window.AudioContext)return;
+  audio??=new AudioContext();
+  const source=audio.createBufferSource(), buffer=audio.createBuffer(1,2400,audio.sampleRate);
+  const wave=buffer.getChannelData(0);
+  for(let i=0;i<wave.length;i++)wave[i]=(Math.random()-.5)*.25*Math.exp(-i/(high?480:175));
+  source.buffer=buffer;source.connect(audio.destination);source.start();
+}
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,matchMedia("(prefers-reduced-motion: reduce)").matches?0:ms));
+function button(parent,text,action,primary=false){
+  const b=document.createElement("button");
+  b.textContent=text;b.onclick=action;
+  if(primary)b.className="gold";
+  $(parent).append(b);
+  return b;
+}
+games.forEach(([name,icon],i)=>{
+  const b=button("tabs",name,()=>{game=i;show()});
+  b.innerHTML="<b>"+icon+"</b>"+name;
+});
+function ui(){
+  const {cash,round,history}=bank();
+  const locked=busy||!!round;
+  if(!locked && cash<bank().bet)bank().bet=[50,25,10,5,1].find(n=>n<=cash)||1;
+  $("balance").textContent=money(cash);
+  $("level").value=state.level;
+  $("level").disabled=locked;
+  $("restart").disabled=busy;
+  $("audio").textContent=state.sound?"Sound on":"Sound off";
+  $("bet").textContent=money(round?.bet??bank().bet);
+  [...$("tabs").children].forEach((tab,i)=>{
+    tab.disabled=locked;tab.setAttribute("aria-pressed",game===i);
+  });
+  $("chips").replaceChildren();
+  [1,5,10,25,50].forEach((n,i)=>{
+    const b=button("chips",n,()=>{bank().bet=n;save();sound();ui()});
+    b.style.setProperty("--chip",["#46505b","#a7353a","#215693","#2b7656","#6f458e"][i]);
+    b.setAttribute("aria-pressed",bank().bet===n);
+    b.disabled=locked||cash<n;
+  });
+  $("log").innerHTML=history.map(({name,net})=>'<div class="entry">'+games.find(([title])=>title===name)?.[0]+'<b class="'+(net>0?'win':net<0?'loss':'')+'">'+(net<0?'−':net>0?'+':'')+money(Math.abs(net))+'</b></div>').join("")||'<p class="empty">Your first result will appear here.</p>';
+  $("actions").replaceChildren();
+  if(busy)return;
+  if(round){
+    if(game===0){
+      button("actions","Hit",()=>hit(false),true);
+      button("actions","Stand",stand);
+      if(round.player.length===2 && cash>=round.bet)button("actions","Double",()=>hit(true));
+    }else button("actions","Draw",draw,true);
+  }else if(cash<1){
+    $("message").textContent="Below the minimum bet. Start over for a fresh balance.";
+    button("actions","Start over",restart,true);
+  }else if(game===4){
+    ["Red","Black","Zero"].forEach((color,i)=>button("actions",color,()=>spinWheel(i),i===0));
+  }else button("actions",["Deal","Drop ball","Spin","Deal"][game],start,true);
+}
+function settle(label,multiple){
+  const account=bank(),bet=account.round.bet,net=bet*(multiple-1);
+  account.cash+=bet*multiple;
+  account.history.unshift({name:games[game][0],net});
+  account.history.length=Math.min(6,account.history.length);
+  account.round=null;save();
+  return label+" · "+(net===0?"Bet returned":(net>0?"+":"−")+money(Math.abs(net)));
+}
+function finish(message){
+  busy=false;$("message").textContent=message;ui();sound(true);
+}
+function begin(){
+  const account=bank();
+  if(busy||account.round||account.bet>account.cash)return false;
+  account.cash-=account.bet;
+  account.round={game,bet:account.bet};
+  $("message").textContent="";
+  sound();return true;
+}
+function deck(){
+  const cards=Array.from({length:52},(_,i)=>i);
+  for(let i=51;i>0;i--){const j=random(i+1);[cards[i],cards[j]]=[cards[j],cards[i]]}
+  return cards;
+}
+const rank=c=>c%13+2;
+function card(c,holdable=false){
+  if(c==null)return '<div class="card back"><i>AG</i></div>';
+  const suit="♠♥♦♣"[Math.floor(c/13)];
+  const value=["J","Q","K","A"][rank(c)-11]||rank(c);
+  const corner="<small>"+value+"<br>"+suit+"</small>";
+  const tag=holdable?"button":"div";
+  return "<"+tag+' class="card '+("♥♦".includes(suit)?"red":"")+'" aria-label="'+value+suit+'">'+corner+"<i>"+suit+"</i>"+corner+"</"+tag+">";
+}
+function score(cards){
+  let total=0,aces=0;
+  for(const c of cards){
+    if(rank(c)===14){aces++;total+=11}else total+=Math.min(rank(c),10);
+  }
+  while(total>21&&aces-->0)total-=10;
+  return total;
+}
+function blackjack(round,reveal=false){
+  const row=(name,cards)=>'<div><div class="seat">'+name+' <span>'+score(cards.filter(c=>c!=null))+'</span></div><div class="hand">'+cards.map(c=>card(c)).join("")+'</div></div>';
+  $("scene").innerHTML=row("DEALER",reveal?round.dealer:[round.dealer[0],null])+'<div class="rule">Blackjack pays 3 to 2</div>'+row("YOU",round.player);
+}
+function hit(double){
+  const r=bank().round;
+  if(double){bank().cash-=r.bet;r.bet*=2}
+  r.player.push(r.deck.pop());
+  if(double||score(r.player)>=21)return stand();
+  blackjack(r);save();ui();sound();
+}
+function stand(){
+  const r=bank().round, player=score(r.player);
+  const natural=player===21&&r.player.length===2;
+  const dealerNatural=score(r.dealer)===21&&r.dealer.length===2;
+  if(!natural&&player<=21)while(score(r.dealer)<17)r.dealer.push(r.deck.pop());
+  const dealer=score(r.dealer);
+  blackjack(r,true);
+  if(player>21)finish(settle("Bust",0));
+  else if(natural&&!dealerNatural)finish(settle("Blackjack",2.5));
+  else if(dealerNatural&&!natural)finish(settle("Dealer blackjack",0));
+  else if(player===dealer)finish(settle("Push",1));
+  else if(dealer>21||player>dealer)finish(settle("You win",2));
+  else finish(settle("Dealer wins",0));
+}
+function poker(r,holdable){
+  $("scene").innerHTML='<div class="rule">Jacks or better</div><div class="hand poker">'+r.player.map(c=>card(c,holdable)).join("")+"</div>";
+  if(holdable)document.querySelectorAll(".poker button").forEach((b,i)=>{
+    b.setAttribute("aria-pressed",r.hold[i]);
+    b.onclick=()=>{r.hold[i]=!r.hold[i];b.setAttribute("aria-pressed",r.hold[i]);sound();save()};
+  });
+}
+function evaluate(cards){
+  const ranks=cards.map(rank).sort((a,b)=>a-b);
+  const counts=new Map();
+  for(const n of ranks)counts.set(n,(counts.get(n)||0)+1);
+  const groups=[...counts.values()].sort((a,b)=>b-a);
+  const flush=cards.every(c=>Math.floor(c/13)===Math.floor(cards[0]/13));
+  const straight=counts.size===5&&(ranks[4]-ranks[0]===4||ranks.join()==="2,3,4,5,14");
+  if(flush&&straight)return ranks[0]===10?["Royal flush",250]:["Straight flush",50];
+  if(groups[0]===4)return ["Four of a kind",25];
+  if(groups[0]===3&&groups[1]===2)return ["Full house",9];
+  if(flush)return ["Flush",6];
+  if(straight)return ["Straight",4];
+  if(groups[0]===3)return ["Three of a kind",3];
+  if(groups[1]===2)return ["Two pair",2];
+  if([...counts].some(([n,count])=>n>=11&&count===2))return ["High pair",1];
+  return ["No paying hand",0];
+}
+function draw(){
+  const r=bank().round;
+  r.player=r.player.map((c,i)=>r.hold[i]?c:r.deck.pop());
+  poker(r,false);finish(settle(...evaluate(r.player)));
+}
+function reels(values){
+  $("scene").innerHTML='<div class="rule">Triple sevens pay 40×</div><div class="reels">'+values.map(n=>"<span>"+"7★♣♦♥"[n]+"</span>").join("")+"</div>";
+}
+async function spin(){
+  const result=[random(5),random(5),random(5)],unique=new Set(result).size;
+  const payout=unique===1?(result[0]===0?40:12):unique===2?1:0;
+  const message=settle(unique===1?"Triple":unique===2?"Pair":"No match",payout);
+  for(let i=0;i<20;i++){
+    reels(result.map((n,j)=>i<9+j*5?random(5):n));
+    if(i%3===0)sound();
+    await pause(55);
+  }
+  finish(message);
+}
+const bins=[10,3,1.5,.75,.25,.75,1.5,3,10];
+function board(ball){
+  let canvas=$("board");
+  if(!canvas){
+    $("scene").innerHTML='<canvas id="board" width="1140" height="760" aria-label="Plinko board"></canvas>';
+    canvas=$("board");
+  }
+  const c=canvas.getContext("2d");c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,570,380);
+  function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+  for(let row=0;row<8;row++)for(let i=0;i<=row;i++){
+    const x=285+(i-row/2)*58,y=39+row*37;
+    circle(x,y+3,5,"#002b26");circle(x,y,5,"#ffebbb");
+  }
+  bins.forEach((n,i)=>{
+    const x=285+(i-4)*58;
+    c.fillStyle=n>=4?"#efb960":n>=2?"#ffe5ae":"#103a31";
+    c.beginPath();c.roundRect(x-27,330,54,36,7);c.fill();
+    c.fillStyle=n>=2?"#252016":"#ffefcf";c.font="bold 15px Arial";c.textAlign="center";c.fillText(n+"×",x,353);
+  });
+  if(ball){circle(ball.x,ball.y,10,"#ff8055");circle(ball.x-3,ball.y-3,3,"#ffe6c7")}
+}
+async function drop(){
+  const path=Array.from({length:8},()=>random(2));
+  const mult=bins[path.reduce((a,b)=>a+b,0)],message=settle(mult+"× pocket",mult);
+  let x=285;
+  for(let row=0;row<8;row++){
+    const dx=path[row]?29:-29;
+    sound();
+    for(let i=0;i<10;i++){
+      const t=i/10;
+      board({x:x+dx*t,y:24+row*37+37*t-65*t*(1-t)});
+      await pause(18);
+    }
+    x+=dx;
+  }
+  board({x,y:318});finish(message);
+}
+const pockets=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+function wheel(index){
+  const step=360/37;
+  const colors=pockets.map((n,i)=>(i===0?"#21825e":i%2?"#ad343b":"#1d2424")+" "+i*step+"deg "+(i+1)*step+"deg");
+  $("scene").innerHTML='<div class="wheel"><strong></strong></div>';
+  const w=$("scene").firstChild;
+  w.style.background="conic-gradient(from "+(-(index+.5)*step)+"deg,"+colors.join(",")+")";
+  pockets.forEach((n,i)=>{
+    const b=document.createElement("b");b.textContent=n;b.style.setProperty("--a",(i-index)*step+"deg");w.append(b);
+  });
+  w.firstChild.textContent=pockets[index];
+}
+async function spinWheel(choice){
+  if(!begin())return;
+  busy=true;ui();
+  const index=random(37),color=index===0?2:index%2?0:1;
+  const message=settle(pockets[index]+" "+["red","black","green"][color],color===choice?(choice===2?36:2):0);
+  for(let i=0;i<=37;i++){wheel((index+i)%37);if(i%3===0)sound();await pause(14+i*i*.08)}
+  finish(message);
+}
+function start(){
+  if(!begin())return;
+  const r=bank().round;
+  if(game===1||game===2){busy=true;ui();return game===1?drop():spin()}
+  r.deck=deck();r.player=r.deck.splice(0,game===0?2:5);
+  if(game===0){
+    r.dealer=r.deck.splice(0,2);
+    if(score(r.player)===21||score(r.dealer)===21)return stand();
+  }else r.hold=Array(5).fill(false);
+  save();show();
+}
+function show(){
+  $("scene").replaceChildren();
+  $("scene").replaceChildren();
+  const r=bank().round;
+  $("title").textContent=games[game][0];
+  $("message").textContent=["Pick a chip and deal a hand.","Choose your bet and drop a ball.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
+  if(game===0){
+    if(r){blackjack(r);$("message").textContent="Hit, stand or double down."}
+    else $("scene").innerHTML='<div class="hand">'+card(null)+card(null)+'</div><div class="rule">Blackjack pays 3 to 2</div><div class="hand">'+card(12)+card(22)+'</div>';
+  }
+  if(game===1)board({x:285,y:14});
+  if(game===2)reels([3,0,2]);
+  if(game===3){
+    poker(r||{player:Array(5).fill(null)},!!r);
+    if(r)$("message").textContent="Select cards to hold, then draw.";
+  }
+  if(game===4)wheel(0);
+  ui();
+}
+$("level").onchange=e=>{state.level=e.target.value;game=bank().round?.game??game;save();show()};
+$("audio").onclick=()=>{state.sound=!state.sound;save();ui()};
+$("help").onclick=()=>{
+  $("heading").textContent=games[game][0];
+  $("copy").textContent=games[game][2];
+  $("confirm").hidden=true;$("dismiss").textContent="Close";$("info").showModal();
+};
+function restart(){
+  $("heading").textContent="Start over?";
+  $("copy").textContent="This resets your "+state.level+" balance to "+money(starts[state.level])+" and clears its round history.";
+  $("confirm").hidden=false;$("dismiss").textContent="Cancel";$("info").showModal();
+}
+$("restart").onclick=restart;
+$("info").onclose=()=>{
+  if($("info").returnValue==="yes"&&!$("confirm").hidden){
+    delete state.banks[state.level];bank();save();show();
+  }
+  $("info").returnValue="";
+};
+show();

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casino · AG Arcade</title>
+<link rel="stylesheet" href="club.css">
+<script src="club.js" defer></script>
+</head>
+<body>
+<header><a href="/#games">← AG Arcade</a><div class="brand">♠ &nbsp; AG <i>Casino</i></div><button id="audio">Sound on</button></header>
+<main>
+<nav aria-label="Games" id="tabs"></nav>
+<div class="layout">
+<section class="table">
+<div class="top"><h1 id="title"></h1><button id="help">How to play</button></div>
+<div id="scene"></div>
+<div id="message" role="status"></div>
+<div class="controls">
+<div class="stake"><span>BET</span><strong id="bet"></strong></div>
+<div id="chips"></div><div id="actions"></div>
+</div>
+</section>
+<aside>
+<section class="wallet">
+<div class="label">PLAY MONEY</div>
+<div id="balance"></div>
+<label for="level">Difficulty</label>
+<select id="level"><option value="easy">Easy · $500</option><option value="medium">Medium · $200</option><option value="hard">Hard · $100</option></select>
+<button id="restart">Start over</button>
+</section>
+<section class="history"><div class="label">RECENT ROUNDS</div><div id="log"></div></section>
+</aside>
+</div>
+<footer>Virtual chips only · No purchases, cash value or withdrawals <span id="storage">Saved on this device</span></footer>
+</main>
+<dialog id="info"><form method="dialog"><h2 id="heading"></h2><div id="copy"></div><div class="buttons"><button value="cancel" id="dismiss">Close</button><button value="yes" class="gold" id="confirm">Start over</button></div></form></dialog>
+</body></html>

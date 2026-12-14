@@ -82,6 +82,32 @@ async function start() {
   const db = getDatabase(app);
   const session = ref(db, `arcadePresence/${auth.currentUser.uid}/${crypto.randomUUID()}`);
   const peakRef = ref(db, 'arcadePresencePeak');
+  if (window === window.top) {
+    const entries = [...document.querySelectorAll('meta[name="arcade-game"]')];
+    const active = new URLSearchParams(location.search);
+    const matches = entries.filter(entry => [...new URLSearchParams(entry.dataset.query)]
+      .every(([key, value]) => active.get(key) === value));
+    const game = (matches.find(entry => entry.dataset.query) ?? matches[0] ??
+      (entries.length === 1 ? entries[0] : null))?.content;
+    if (game) {
+      const key = 'agArcade.launch.' + game;
+      let last = 0;
+      try { last = Number(localStorage.getItem(key)) || 0; } catch {}
+      if (Date.now() - last >= 60_000) {
+        const launch = () => runTransaction(ref(db, 'arcadeLaunchCounts/' + game),
+          count => (Number(count) || 0) + 1).then(({ committed }) => {
+            if (committed) try { localStorage.setItem(key, String(Date.now())); } catch {}
+          });
+        const countVisit = async () => {
+          try { if (Date.now() - (Number(localStorage.getItem(key)) || 0) < 60_000) return; } catch {}
+          await launch();
+        };
+        (navigator.locks ? navigator.locks.request(key, countVisit) : countVisit())
+          .catch(error => console.warn('Could not record arcade launch.', error));
+      }
+    }
+  }
+
   let connected = false, pageActive = true, ready = false;
   const fail = () => {
     clearTimeout(waiting);

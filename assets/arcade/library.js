@@ -1,3 +1,10 @@
+import { initializeApp, getApps, getDatabase, ref, onValue } from "./firebase-sdk.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+let communityPlays = {};
+const communityCount = (card) => Math.max(0, Number(communityPlays[card.card.dataset.game]) || 0);
+let featuredOrder = "";
+
 const read = (key, fallback) => {
   try {
     const v = JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -187,7 +194,8 @@ function makeFeaturedCard(c) {
   const img = c.card.querySelector(".game-cover img");
   const thumb = document.createElement("span");
   thumb.className = "featured-thumb";
-  if (img) thumb.append(img.cloneNode(false));
+  const cover = img || c.card.querySelector(".classic-cover");
+  if (cover) thumb.append(cover.cloneNode(false));
   const info = document.createElement("div");
   info.className = "featured-info";
   info.innerHTML = `<span class="featured-name"></span><span class="featured-genre"></span>`;
@@ -203,16 +211,16 @@ function makeFeaturedCard(c) {
   return a;
 }
 function renderHighlights() {
-  if (featuredGrid && featuredGrid.childElementCount === 0) {
-    const featured = popularPicks.slice(0, 5)
-      .map(id => cards.find(c => c.card.dataset.game === id && !c.experimental))
-      .filter(Boolean);
+  if (!featuredGrid) return;
+  const featured = [...cards].sort((a,b) => communityCount(b) - communityCount(a) || a.popularityRank - b.popularityRank).filter(card => !card.experimental).slice(0, 5);
+  const order = featured.map(card => card.id).join("|");
+  if (order !== featuredOrder) {
+    featuredOrder = order;
     featuredGrid.replaceChildren(...featured.map(makeFeaturedCard));
   }
 }
 
-function sortedCards() {
-  const mode = sort?.value || "default";
+function sortedCards(mode = sort?.value || "default") {
   return [...cards].sort((a, b) => {
     if (mode === "az") return a.name.localeCompare(b.name);
     if (mode === "za") return b.name.localeCompare(a.name);
@@ -221,7 +229,7 @@ function sortedCards() {
     if (mode === "new") return b.index - a.index;
     if (view === "recent") return (recent.find((x) => x.id === b.id)?.at ?? 0) - (recent.find((x) => x.id === a.id)?.at ?? 0);
     const byGenre = a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
-    return mode === "genre" ? byGenre : a.popularityRank - b.popularityRank || byGenre;
+    return mode === "genre" ? byGenre : communityCount(b) - communityCount(a) || a.popularityRank - b.popularityRank || byGenre;
   });
 }
 
@@ -232,6 +240,10 @@ function render() {
   let count = 0;
   for (const c of cards) {
     if (c.metaEl) {
+      if (sort?.value === "default" && communityPlays[c.card.dataset.game]) {
+        c.metaEl.textContent = communityCount(c).toLocaleString() + " global launches";
+        continue;
+      }
       const pc = Number(plays[c.id]) || 0;
       c.metaEl.textContent = pc ? `${pc} ${pc === 1 ? "play" : "plays"}` : "New to you";
     }
@@ -339,3 +351,16 @@ document.querySelector("#import-saves").onchange = async (e) => {
     e.target.value = "";
   }
 };
+
+try {
+  const name = "ag-arcade-presence";
+  const app = getApps().find(app => app.name === name) ?? initializeApp(firebaseConfig, name);
+  onValue(ref(getDatabase(app), "arcadeLaunchCounts"), snapshot => {
+    communityPlays = snapshot.val() || {};
+    render();
+  }, () => {
+    // The initial curated order remains available when shared counts cannot load.
+  });
+} catch (error) {
+  console.warn("Could not load arcade launch counts.", error);
+}
