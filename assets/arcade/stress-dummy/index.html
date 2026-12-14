@@ -28,6 +28,11 @@
 @media(max-width:560px){#cats{display:grid;grid-template-columns:repeat(3,1fr)}#cats button{padding:3px}#tools button{width:56px}#rage{width:105px;font-size:11px}.ago-bar{gap:3px}.ago-btn{padding:6px;font-size:12px}.ago-hud b{font-size:24px}}
 body .arcade-online-floating{top:105px;right:14px;pointer-events:none}
 body .arcade-online-peak-floating{top:138px;right:14px}
+#tools button{width:76px;min-height:68px}
+#tools button.locked{opacity:.88}
+#tools button.locked span{filter:none}
+#tools{scrollbar-width:thin;scrollbar-color:#647899 transparent;touch-action:pan-x}
+@media(max-width:560px){#cats{grid-template-columns:repeat(4,1fr)}#cats button{min-width:0;font-size:11px}#tools button{width:65px}}
 </style></head><body>
 <canvas id="game" aria-label="Kick the Izeah game"></canvas>
 <div class="ago-bar"><a class="ago-btn" href="/#games">← AG Arcade</a><span class="ago-title">KICK THE <span>IZEAH</span></span><span class="ago-spacer"></span><button class="ago-btn" id="styleBtn">🎩 Style</button><button class="ago-btn" id="reset">↺ Reset</button><button class="ago-btn" id="mute" aria-label="Toggle sound">🔊</button><button class="ago-btn" id="fs">⛶</button></div>
@@ -36,7 +41,7 @@ body .arcade-online-peak-floating{top:138px;right:14px}
 <div id="dock"><div id="cats" role="tablist"></div><div id="tools" role="toolbar" aria-label="Tools"></div></div>
 <div class="ago-overlay" id="overlay"><div class="ago-card">
 <div class="ago-eyebrow">COMEBACK EDITION</div><h1>Kick the <span>Izeah</span></h1>
-<p>Izeah gets back up. Catch him mid-rise for bonus coins, chain hits and clear challenges. Try Tricks for wild launches, Traps for timed hits, or Style for outfits and arenas.</p>
+<p>Izeah gets back up. Catch him mid-rise for bonus coins, chain hits and clear challenges. Place up to three traps or Lab gadgets at once. Try Bubble for free. Reset clears injuries and traps.</p>
 <button class="ago-play" id="play">LET'S GO</button>
 <div class="ago-result" id="result"></div>
 <div class="ago-controls">Pick a tool at the bottom · Click or tap to use it · Fill the Frenzy bar for double coins<br>Number keys pick tools · R resets Izeah</div>
@@ -110,7 +115,7 @@ const SND = (() => {
 
 // ---------- State ----------
 const S = AGO.canvas(() => setTimeout(() => { if (dummy) clampAll(); })), ctx = S.ctx;
-const CATS = [["hands", "✋ Hands"], ["trick","✨ Tricks"], ["melee", "🏏 Smash"], ["throw", "🥧 Throw"], ["boom", "💣 Boom"], ["power", "⚡ Powers"], ["trap", "🪤 Traps"]];
+const CATS = [["hands", "✋ Hands"], ["trick","✨ Tricks"], ["melee", "🏏 Smash"], ["throw", "🥧 Throw"], ["boom", "💣 Boom"], ["power", "⚡ Powers"], ["trap", "🪤 Traps"], ["lab","🧪 Lab"]];
 const tricks = [
   ["spring","🌀","Spring",90,0,-1,1850,"#62ffd4"],
   ["spin","🌪️","Twister",280,1,0,2050,"#ba95ff"],
@@ -128,7 +133,21 @@ const traps = [
   {id:"storm", icon:"⛈️", name:"Storm Cell", price:2850, radius:260, power:2750, pulses:4, gap:.45, color:"#ffde6a", lift:1, flash:true},
   {id:"reactor", icon:"☄️", name:"Reactor Pulse", price:4900, radius:340, power:3300, pulses:6, gap:.35, color:"#66ffd5", bounce:true}
 ];
+const lab = [
+  ["bubble","🫧","Bubble",0,140,850,5,.29,"#68ebff"],
+  ["yo","🪀","Yo-yo",155,210,1450,6,.32,"#ffb745"],
+  ["disco","🪩","Disco",320,190,1300,7,.27,"#ef6cff"],
+  ["snow","❄️","Snowfall",480,180,900,3,.65,"#95dcff"],
+  ["portal","🌀","Portal",800,155,1600,3,.55,"#8f85ff"],
+  ["jelly","🍮","Jelly",1150,155,1750,4,.39,"#95ed60"],
+  ["orbit","🪐","Orbit",1700,280,1550,8,.19,"#ff967a"],
+  ["comet","☄️","Comets",2350,245,2900,4,.5,"#ff675f"],
+  ["echo","🔊","Echo",3250,290,2050,5,.33,"#72efcb"],
+  ["warp","🌌","Warp",5100,360,2200,7,.32,"#ec94fa"]
+].map(([id,icon,name,price,radius,power,pulses,gap,color]) =>
+  ({id,icon,name,price,radius,power,pulses,gap,color,cat:"lab"}));
 const TOOLS = [
+  ...lab,
   ...traps.map(trap=>({...trap,cat:"trap"})),
   ...tricks.map(([id,icon,name,price])=>({id,icon,name,price,cat:"trick"})),
   { id: "grab", cat: "hands", icon: "✋", name: "Grab", price: 0 },
@@ -160,12 +179,13 @@ ROOMS.push(["sunset","Sunset Strip",750],["aurora","Polar Lights",1900]);
 const kits = [["star","Black Tee",0,"#191a20","#3b6cff","★"],["ice","Glacier",180,"#19cbd1","#173476","❄"],["bolt","Voltage",460,"#7939ed","#262440","ϟ"],["fire","Flare",950,"#ed5921","#5a102e","◆"],["king","Royal",2200,"#15162d","#824edd","♛"]];
 let save = AGO.load("state", null) || {};
 let coins = save.coins ?? AGO.load("coins", 0), owned = save.owned || AGO.load("owned", ["grab", "punch"]), hat = save.hat || "none", room = save.room || "bedroom", ownedHats = save.ownedHats || ["none"], ownedRooms = save.ownedRooms || ["bedroom"], bestHits = save.bestHits || 0;
+if (!owned.includes("bubble"))owned.push("bubble");
 if (!owned.includes("grab")) owned.push("grab");
 if (!ownedHats.includes("dreads")) ownedHats.push("dreads");
 if (!save.dreadsDefault) { hat = "dreads"; save.dreadsDefault = true; }
 let kit=save.kit || "star", closet=save.closet || ["star"];
 let stage=save.stage || 0, progress=save.progress || 0, record=save.record || 0;
-let bruises=[0,0], activeTrap=null;
+let bruises=[0,0], devices=[], splashes=[], lipMark=0;
 let rise=2, anchor=0, bounce=0, pose=[];
 function mission(){
   const tier=Math.floor(stage/4);
@@ -202,7 +222,7 @@ function build() {
   L(d.lsh, d.lel); L(d.lel, d.lha); L(d.rsh, d.rel); L(d.rel, d.rha);
   L(d.hip, d.lhi); L(d.hip, d.rhi); L(d.lhi, d.rhi); L(d.lhi, d.chest, .3); L(d.rhi, d.chest, .3);
   L(d.lhi, d.lkn); L(d.lkn, d.lft); L(d.rhi, d.rkn); L(d.rkn, d.rft);
-  dummy = d; props = []; bruises=[0,0]; activeTrap=null; fx=[];
+  dummy = d; props = []; bruises=[0,0]; devices=[]; splashes=[]; lipMark=0; dizzy=0; fx=[];
   pose=pts.map(p=>[p.x-cx,p.y-cy]);
   anchor=cx; rise=2; drag=null; bounce=gravFlipT=0;
 }
@@ -259,13 +279,21 @@ function say(text, voice = "ow", force) {
 function markHit(x,y,strength) {
   const h=dummy.head, angle=Math.atan2(h.y-dummy.neck.y,h.x-dummy.neck.x)+Math.PI/2;
   const dx=x-h.x, dy=y-h.y;
-  if(dx*dx+dy*dy>43*43)return;
+  const headHit=dx*dx+dy*dy<46*46;
+  if(!headHit && strength<6)return;
+  const point=headHit?h:nearestPoint(x,y,100);
+  if(!point)return;
+  if(headHit)lipMark=Math.min(1,lipMark+.55);
+  const spot={x:point.x,y:point.y,life:16,dots:[]};
+  for(let i=0;i<15;i++)spot.dots.push([R(-34,34),R(-24,26),R(1,5)]);
+  splashes.push(spot);
+  if(splashes.length>18)splashes.shift();
   const localX=dx*Math.cos(angle)+dy*Math.sin(angle);
   const localY=-dx*Math.sin(angle)+dy*Math.cos(angle);
   const eye=localX<0?0:1;
-  if(localY<12)bruises[eye]=Math.min(1,bruises[eye]+(strength<7?.38:.7));
-  for(let i=0;i<Math.min(14,4+strength);i++){
-    fx.push({x:h.x,y:h.y+8,vx:R(-110,110),vy:R(-135,15),life:.57,c:i%2?"#8a1028":"#d22d46",s:R(2,4)});
+  if(headHit && localY<17)bruises[eye]=Math.min(1,bruises[eye]+.72);
+  for(let i=0;i<Math.min(22,10+strength);i++){
+    fx.push({x:point.x,y:point.y+8,vx:R(-235,235),vy:R(-245,35),life:.83,c:i%2?"#8a1028":"#d22d46",s:R(2,4)});
   }
 }
 function reward(strength, x, y, big) {
@@ -295,9 +323,11 @@ function sideOf(x) { return x < center().x ? -1 : 1; }
 function useTool(x, y) {
   idleT = 0;
   const t = tool;
-  const trap=traps.find(item=>item.id===t);
+  const trap=traps.find(item=>item.id===t) || lab.find(item=>item.id===t);
   if(trap){
-    activeTrap={trap,x,y,count:0,timer:trap.id==="drop"?.48:.16};
+    const delay=trap.id==="drop" ? .52 : .27;
+    devices.push({trap,x,y,count:0,timer:delay,age:0,tail:.65,delay});
+    if(devices.length>3)devices.shift();
     fx.push({ring:1,x,y,r:trap.radius*.45,life:.35,color:trap.color});
     SND.whoosh(.2);
     return;
@@ -451,29 +481,57 @@ function updateProps(dt) {
 }
 function splatFx(x, y, type) { const c = type === "pie" ? "#fff6e0" : "#e8312a"; for (let i = 0; i < 18; i++) fx.push({ x, y, vx: R(-260, 260), vy: R(-280, 40), life: .6, c, s: R(3, 7) }); fx.push({ puddle: 1, x, y: Math.min(y, FLOOR()), c, life: 4, r: R(18, 30) }); }
 
-function updateTrap(dt){
-  if(!activeTrap)return;
-  const event=activeTrap, {trap,x,y}=event;
+function updateTrap(event,dt){
+  const {trap,x,y}=event;
+  event.age+=dt;
+  if(event.count>=trap.pulses){ event.tail-=dt; return; }
   event.timer-=dt;
   if(event.timer>0)return;
   if(trap.flash)flash=.22;
   const direction=trap.lift===1?0:-sideOf(x);
-  const hit=pushAll(x,y,trap.radius,trap.power,trap.lift===undefined?undefined:direction,trap.lift);
+  let vx=trap.lift===undefined?undefined:direction, vy=trap.lift;
+  const phase=event.count*Math.PI/2;
+  switch(trap.id){
+    case "bubble": vx=0;vy=-1;break;
+    case "yo": vx=event.count%2?1:-1;vy=-.2;break;
+    case "disco": vx=Math.sin(phase);vy=-Math.abs(Math.cos(phase));break;
+    case "snow": vx=0;vy=.5;break;
+    case "jelly": vx=0;vy=-1;break;
+    case "orbit": vx=Math.cos(phase);vy=Math.sin(phase);break;
+    case "comet": vx=.6;vy=1;break;
+    case "echo": vx=direction;vy=-.35;break;
+    case "portal": case "warp":
+      vx=0;vy=-.5;
+      if(nearestPoint(x,y,trap.radius)){
+        const target=trap.id==="portal"?S.w-x:R(80,S.w-80);
+        const offset=target-dummy.chest.x;
+        for(const p of pts){p.x+=offset;p.ox+=offset;}
+        clampAll();
+        event.x=target;
+        fx.push({ring:1,x:target,y,r:25,life:.45,color:trap.color});
+      }
+      break;
+  }
+  const hit=pushAll(event.x,y,trap.radius,trap.power,vx,vy);
   fx.push({ring:1,x,y,r:18,life:.35,color:trap.color,big:trap.radius>200});
   for(let i=0;i<14;i++){
     fx.push({x,y,vx:R(-430,430),vy:R(-240,20),life:.54,c:trap.color,s:R(3,6)});
   }
   if(hit){
-    if(trap.bounce)bounce=1.35;
+    if(trap.bounce || trap.id==="jelly")bounce=1.35;
+    if(trap.id==="snow")frozenT=1.4;
+    if(trap.id==="disco")dizzy=3;
     SND.thump(.65); shake=.22;
-    reward(Math.floor(trap.power/330),x,y);
+    reward(Math.floor(trap.power/330),event.x,y);
   }
   event.count++;
-  if(event.count>=trap.pulses)activeTrap=null;
-  else event.timer+=trap.gap;
+  event.timer+=trap.gap;
 }
 function update(dt) {
-  updateTrap(dt);
+  for(const device of devices)updateTrap(device,dt);
+  devices=devices.filter(d=>d.tail>0);
+  for(const spot of splashes)spot.life-=dt;
+  splashes=splashes.filter(spot=>spot.life>0);
   physics(dt); updateProps(dt);
   for (const f of fx) {
     if (f.suck) { f.x += (f.tx - f.x) * dt * 6; f.y += (f.ty - f.y) * dt * 6; }
@@ -562,8 +620,22 @@ function drawDummy() {
   for (const ex of [-11, 11]) {
     const bruise=bruises[ex<0?0:1];
     if(bruise>0){
-      ctx.fillStyle="rgba(52,22,68,"+bruise*.93+")";
-      ctx.beginPath();ctx.ellipse(ex,-2,10,9,ex*.028,0,Math.PI*2);ctx.fill();
+      ctx.save();
+      ctx.globalAlpha=bruise;
+      const bruiseColor=ctx.createRadialGradient(ex,-3,4,ex,0,14);
+      bruiseColor.addColorStop(0,"#100a19");
+      bruiseColor.addColorStop(.7,"#421457");
+      bruiseColor.addColorStop(1,"#a52e5844");
+      ctx.fillStyle=bruiseColor;
+      ctx.beginPath();ctx.ellipse(ex,-1,13,13,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#b05b99";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(ex,-2,9,.55,2.6);ctx.stroke();
+      ctx.restore();
+      if(bruise>=1){
+        ctx.strokeStyle="#150b20";ctx.lineWidth=5;
+        ctx.beginPath();ctx.moveTo(ex-6,-3);ctx.lineTo(ex+6,-3);ctx.stroke();
+        continue;
+      }
     }
     ctx.fillStyle = "#23222e"; ctx.beginPath(); ctx.arc(ex, -4, 7, 0, Math.PI * 2); ctx.fill();
     if (isDizzy) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - 4, -8); ctx.lineTo(ex + 4, 0); ctx.moveTo(ex + 4, -8); ctx.lineTo(ex - 4, 0); ctx.stroke(); }
@@ -580,6 +652,11 @@ function drawDummy() {
   ctx.fillStyle = blush ? "rgba(255,60,60,.65)" : "rgba(255,120,120,.4)"; ctx.beginPath(); ctx.arc(-19, 8, blush ? 8 : 5, 0, Math.PI * 2); ctx.arc(19, 8, blush ? 8 : 5, 0, Math.PI * 2); ctx.fill();
   for (const s of stains) if (s.part === "head") { ctx.globalAlpha = Math.min(1, s.life); ctx.fillStyle = s.type === "pie" ? "#fff6e0" : "#e8312a"; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ctx.arc(s.ox + Math.cos(a) * 10, s.oy + Math.sin(a) * 10, s.type === "pie" ? 12 : 8, 0, Math.PI * 2); } ctx.fill(); if (s.type === "pie") { ctx.fillStyle = "#ff3d6e"; ctx.beginPath(); ctx.arc(s.ox, s.oy - 6, 4, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
   if (soot) { ctx.globalAlpha = soot * .7; ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-11, -4, 3, 0, Math.PI * 2); ctx.arc(11, -4, 3, 0, Math.PI * 2); ctx.fill(); }
+  if(lipMark){
+    ctx.fillStyle="#b30c29";ctx.beginPath();
+    ctx.roundRect(5,14,4,6+lipMark*8,2);ctx.fill();
+    ctx.fillStyle="#ff4953";ctx.fillRect(6,16,1,5);
+  }
   headAng = ang; drawHat(hat);
   ctx.restore();
   if (frozen) { ctx.fillStyle = "rgba(190,235,255,.28)"; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2; const xs = pts.map(p => p.x), ys = pts.map(p => p.y); const x0 = Math.min(...xs) - 30, y0 = Math.min(...ys) - 30, x1 = Math.max(...xs) + 30, y1 = Math.max(...ys) + 30; ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 18); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x0 + 14, y0 + 20); ctx.lineTo(x0 + 40, y0 + 10); ctx.stroke(); }
@@ -676,12 +753,82 @@ function drawFx(f) {
   else { ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;
 }
+function drawDevice(device){
+  const {trap,x,y,age,count,timer,tail,delay}=device;
+  const t=age*6, pulse=Math.max(0,timer/trap.gap);
+  const lift=trap.id==="drop" ? -Math.max(0,1-age/delay)*180 : 0;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.globalAlpha=Math.min(1,tail*3);
+  ctx.strokeStyle=trap.color;ctx.fillStyle=trap.color;ctx.lineWidth=3;
+  const ring=(r)=>{ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();};
+  const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,4);ctx.fill();};
+  ctx.save();
+  ctx.globalAlpha*=.26;
+  ctx.setLineDash([6,9]);ctx.lineDashOffset=-age*35;ring(trap.radius);
+  ctx.restore();
+  ctx.translate(0,lift);
+  ctx.shadowColor=trap.color;ctx.shadowBlur=9;
+  const dark="#111b32", white="#f2f8ff", c=trap.color;
+  switch(trap.id){
+    case "bumper":
+      ctx.scale(1+pulse*.12,1+pulse*.12);
+      ring(33);ctx.fillStyle=dark;ctx.fill();ring(25);
+      ctx.rotate(t);for(let j=0;j<6;j++){box(-5,-30,10,9,c);ctx.rotate(Math.PI/3);}
+      ring(14);ctx.fillStyle=c;ctx.fill();box(-7,-9,9,5,white);break;
+    case "fan":
+      ring(31);ctx.fillStyle=dark;ctx.fill();ctx.rotate(t*2);
+      for(let j=0;j<5;j++){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(7,-14,8,14,.4,0,Math.PI*2);ctx.fill();ctx.rotate(Math.PI*2/5);}
+      ring(5);ctx.fillStyle=white;ctx.fill();break;
+    case "drop":
+      box(-31,-31,62,62,"#633317");box(-26,-26,52,52,"#bb7031");
+      for(const a of [-.785,.785]){ctx.save();ctx.rotate(a);box(-4,-36,8,72,c);ctx.restore();}
+      for(const i of [-24,24])for(const j of [-24,24])box(i-2,j-2,5,5,white);
+      break;
+    case "pads":
+      box(-37,23,74,10,dark);
+      ctx.beginPath();
+      for(let j=0;j<9;j++)ctx.lineTo(j%2?18:-18,24-j*(4+pulse*2));
+      ctx.stroke();box(-36,-16-pulse*16,72,12,c);box(-26,-14-pulse*16,52,3,white);break;
+    case "drum":
+      box(-30,-16,60,42,dark);
+      for(let j=-26;j<30;j+=13)box(j,-12,5,34,c);
+      box(-33,20,66,7,c);box(-33,-19+pulse*7,66,12,white);
+      for(const side of [-1,1]){ctx.save();ctx.translate(14*side,-18);ctx.rotate(side*(.4+.4*Math.sin(t*3)));box(-3,-34,6,34,"#ffd38e");ctx.restore();}
+      break;
+    case "riptide":
+      for(let j=0;j<3;j++){
+        ctx.beginPath();ctx.strokeStyle=j===0?white:c;ctx.lineWidth=6;
+        for(let k=-45;k<46;k++)ctx.lineTo(k,10*j+12*Math.sin(k/12-t)-12);
+        ctx.stroke();
+      }break;
+    case "storm":
+      ctx.strokeStyle="#fff8ae";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,-47);ctx.lineTo(-13,0);ctx.lineTo(8,-7);ctx.lineTo(Math.sin(t)*13,32);ctx.stroke();
+      for(let i=-1;i<=1;i++){ctx.fillStyle=i===0?"#a7b7d3":"#7588ac";ctx.beginPath();ctx.arc(i*20,-54+Math.abs(i)*8,21,0,Math.PI*2);ctx.fill();}break;
+    case "reactor":
+      for(let j=0;j<3;j++){ctx.rotate(t*.2+Math.PI/3);ctx.beginPath();ctx.ellipse(0,0,38,14,0,0,Math.PI*2);ctx.stroke();}
+      ring(10+pulse*6);ctx.fillStyle=white;ctx.fill();break;
+    default:
+      ctx.translate(0,Math.sin(t)*5);ring(30);ctx.fillStyle=dark;ctx.fill();
+      ctx.font="34px Segoe UI Emoji,system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(trap.icon,0,0);
+      ctx.rotate(t);box(-4,-36,8,8,white);box(-4,28,8,8,c);
+  }
+  ctx.restore();
+}
 function draw() {
   ctx.save(); if (shake > 0) ctx.translate(R(-14, 14) * shake, R(-14, 14) * shake);
   drawRoom();
   for (const f of fx) if (f.puddle) drawFx(f);
   for (const pr of props) if (pr.type === "hole") drawProp(pr);
+  for(const spot of splashes){
+    ctx.save();ctx.globalAlpha=Math.min(.86,spot.life*.4);ctx.fillStyle="#9e102b";
+    for(const [dx,dy,r] of spot.dots){
+      ctx.beginPath();ctx.ellipse(spot.x+dx,spot.y+dy,r,r*1.3,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
   if (dummy) drawDummy();
+  for(const device of devices)drawDevice(device);
   for (const pr of props) if (pr.type !== "hole") drawProp(pr);
   for (const f of fx) if (!f.puddle) drawFx(f);
   ctx.restore();
@@ -701,7 +848,7 @@ function renderTools() {
   if (bar.dataset.cat !== cat) { bar.innerHTML = ""; bar.dataset.cat = cat; for (const t of list) { const b = document.createElement("button"); b.dataset.id = t.id; b.onclick = () => pick(t); bar.append(b); } }
   for (const b of bar.children) {
     const t = TOOLS.find(x => x.id === b.dataset.id), have = owned.includes(t.id);
-    b.innerHTML = `<span>${t.icon}</span>${have ? t.name : "🪙" + t.price.toLocaleString()}`;
+    b.innerHTML = `<span>${t.icon}</span>${t.name}${have ? "" : "<small>🪙" + t.price.toLocaleString()+"</small>"}`;
     b.className = have ? "" : coins >= t.price ? "locked afford" : "locked";
     b.setAttribute("aria-pressed", String(t.id === tool)); b.title = have ? t.name : `${t.name}: ${t.price} coins`;
   }
