@@ -258,3 +258,6 @@ body[data-phase="done"] .results {
   border: 1px solid #395571;
   font: inherit;
 }
+
+/* AG Arcade: the intro title stays out of the results sheet, which has no backdrop. */
+body[data-phase="done"] .hero { visibility: hidden; }
