@@ -6,7 +6,9 @@ import { TIERS, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS } from './rul
 
 const ROOT = new URL('./bank/', import.meta.url);
 const STORE = 'ok:static:runs';
-const PLAN = ['word', 'word', 'word', 'category', 'category', 'geo', '*'];
+// Two word puzzles, three category prompts, one geography prompt and one prompt from a
+// random group. The bank is mostly word puzzles, so a plain '*' would make a third one likely.
+const PLAN = ['word', 'word', 'category', 'category', 'category', 'geo', '?'];
 let indexPromise = null;
 const shards = new Map();
 
@@ -24,11 +26,24 @@ function index() {
   indexPromise ||= fetch(new URL('index.json', ROOT)).then(r => { if (!r.ok) throw new Error('Question bank unavailable.'); return r.json(); });
   return indexPromise;
 }
+// "Name a type of sandwich": accept "club" for Club sandwich and "peregrine falcon" for
+// Peregrine by adding the category noun as aliases. Exact answers still win first.
+function widen(p) {
+  const noun = p?.text.match(/^Name an? type of ([a-z-]+)$/i)?.[1]?.toLowerCase();
+  if (!noun || p.widened) return p;
+  const tail = new RegExp(`[\\s-]+${noun}s?$`, 'i');
+  p.answers = p.answers.map(a => {
+    const extra = tail.test(a.answer) ? [a.answer.replace(tail, '')] : [`${a.answer} ${noun}`];
+    return { ...a, aliases: [...(a.aliases || []), ...extra.filter(x => x.length >= 3)] };
+  });
+  p.widened = true;
+  return p;
+}
 async function prompt(id) {
   const { shardSize } = await index();
   const n = Number(id.slice(1)), shard = Math.floor((n - 1) / shardSize);
   if (!shards.has(shard)) shards.set(shard, fetch(new URL(`shard-${String(shard).padStart(3, '0')}.json`, ROOT)).then(r => r.json()));
-  return (await shards.get(shard))[id];
+  return widen((await shards.get(shard))[id]);
 }
 // Seeded generator so every player gets the same daily dive.
 function seeded(seed) {
@@ -37,13 +52,14 @@ function seeded(seed) {
   return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 }
 async function draw(random, avoid = new Set()) {
-  const { groups } = await index();
-  const all = Object.values(groups).flat(), picked = [];
+  const { groups, thin = [] } = await index();
+  const names = Object.keys(groups), all = Object.values(groups).flat(), sparse = new Set(thin), picked = [];
   for (const want of PLAN) {
-    const pool = want === '*' ? all : groups[want] || all;
+    const pool = want === '?' ? groups[names[Math.floor(random() * names.length)]] : want === '*' ? all : groups[want] || all;
     for (let tries = 0; tries < 60; tries++) {
-      const id = 'e' + String(pool[Math.floor(random() * pool.length)]).padStart(5, '0');
-      if (picked.includes(id) || (avoid.has(id) && tries < 50)) continue;
+      const n = pool[Math.floor(random() * pool.length)], id = 'e' + String(n).padStart(5, '0');
+      // Thin prompts (under 8 listed answers) reject most guesses, so skip them while other picks remain.
+      if (picked.includes(id) || (sparse.has(n) && tries < 55) || (avoid.has(id) && tries < 50)) continue;
       picked.push(id); break;
     }
   }
@@ -63,6 +79,7 @@ function validateArchiveDate(value, today) {
   }
   return value;
 }
+// Runs already started keep their stored prompt ids if PLAN or the bank changes.
 const dailyIds = date => draw(seeded('openkrillion-daily-' + date));
 
 async function puzzle(run) {
@@ -93,7 +110,13 @@ export async function call(path, data) {
     const run = own(runs, params.get('run'));
     if (!run.completed) fail('Finish your dive before opening the answer sheet.');
     const p = await puzzle(run);
-    return { prompts: p.prompts.map(q => ({ ...q, answers: q.answers.map(a => ({ ...a, score: TIERS[a.tier].score })).sort((a, b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: 0, betterThan: null, dist: Array(71).fill(0) };
+    // Words filled in from a frequency list (added: 1) still score, but the answer sheet
+    // lists only the curated answers plus the one this player gave.
+    return { prompts: p.prompts.map((q, i) => {
+      const own = run.answers[i]?.answer;
+      const shown = q.answers.filter(a => !a.added || a.answer === own);
+      return { ...q, extra: q.answers.length - shown.length, answers: shown.map(a => ({ ...a, score: TIERS[a.tier].score })).sort((a, b) => b.score - a.score || a.answer.localeCompare(b.answer)) };
+    }), population: 0, betterThan: null, dist: Array(71).fill(0) };
   }
   if (name === 'start') {
     const mode = data?.archiveDate !== undefined ? 'archive' : data?.practice === true ? 'practice' : 'daily';
