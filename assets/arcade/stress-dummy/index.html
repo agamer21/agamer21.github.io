@@ -33,6 +33,7 @@ body .arcade-online-peak-floating{top:138px;right:14px}
 #tools button.locked span{filter:none}
 #tools{scrollbar-width:thin;scrollbar-color:#647899 transparent;touch-action:pan-x}
 @media(max-width:560px){#cats{grid-template-columns:repeat(4,1fr)}#cats button{min-width:0;font-size:11px}#tools button{width:65px}}
+body .agr-fab{bottom:calc(var(--dock-height,160px) + 21px)}
 </style></head><body>
 <canvas id="game" aria-label="Kick the Izeah game"></canvas>
 <div class="ago-bar"><a class="ago-btn" href="/#games">← AG Arcade</a><span class="ago-title">KICK THE <span>IZEAH</span></span><span class="ago-spacer"></span><button class="ago-btn" id="styleBtn">🎩 Style</button><button class="ago-btn" id="reset">↺ Reset</button><button class="ago-btn" id="mute" aria-label="Toggle sound">🔊</button><button class="ago-btn" id="fs">⛶</button></div>
@@ -203,7 +204,11 @@ let tool = "punch", cat = "hands";
 let pts = [], sticks = [], dummy = null, props = [], fx = [], stains = [], hits = 0, combo = 0, comboT = 0, dizzy = 0, last = 0, drag = null, pointer = { x: 0, y: 0, down: false }, shake = 0, flash = 0;
 let rage = 0, frenzyT = 0, frozenT = 0, sootT = 0, gravFlipT = 0, speech = null, idleT = 0, holdT = 0;
 const persist = () => AGO.save("state", { kit, closet, stage, progress, record, coins, owned, hat, room, ownedHats, ownedRooms, bestHits, dreadsDefault: true });
-const FLOOR = () => S.h - document.getElementById("dock").offsetHeight - 15;
+const dock = document.getElementById("dock");
+new ResizeObserver(() => {
+  document.body.style.setProperty("--dock-height", dock.offsetHeight + "px");
+}).observe(dock);
+const FLOOR = () => S.h - dock.offsetHeight - 15;
 const gravity = () => (room === "moon" ? 520 : 1400) * (gravFlipT > 0 ? -.55 : 1);
 const R = AGO.rand;
 
@@ -880,7 +885,7 @@ function renderStyle() {
   const p = document.createElement("p"); p.style.fontSize = "13px"; p.textContent = `You have 🪙${coins.toLocaleString()} · Most hits in one go: ${bestHits}`; box.append(p);
 }
 function loop(t) { const dt = Math.min(.025, (t - last) / 1000 || 0); last = t; const open = !document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden; if (!open && dt > 0) update(dt); draw(); requestAnimationFrame(loop); }
-addEventListener("pointerdown", e => { if (!document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden || e.target.closest?.(".ago-bar,#dock")) return; pointer = { x: e.clientX, y: e.clientY, down: true }; holdT = 0; useTool(e.clientX, e.clientY); });
+addEventListener("pointerdown", e => { if (!document.getElementById("overlay").hidden || !document.getElementById("styleOverlay").hidden || e.target.closest?.(".ago-bar,#dock,.agr-fab,.agr-back")) return; pointer = { x: e.clientX, y: e.clientY, down: true }; holdT = 0; useTool(e.clientX, e.clientY); });
 addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 addEventListener("pointerup", () => { if (drag) { const v = Math.hypot(drag.x - drag.ox, drag.y - drag.oy); if (v > 8) { say(["Wheee!", "AAAH!"], "hey", true); } } drag = null; pointer.down = false; });
 addEventListener("pointercancel", () => { drag = null; pointer.down = false; });
