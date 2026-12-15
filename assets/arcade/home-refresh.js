@@ -9,7 +9,7 @@ const genre = document.querySelector('#game-genre');
 const featured = document.querySelector('#featured-section');
 const random = document.querySelector('#random-game');
 
-// Phone menu
+// Additional library settings
 function setMenu(open) {
   menu.classList.toggle('open', open);
   toggle.setAttribute('aria-expanded', String(open));
@@ -19,6 +19,10 @@ document.addEventListener('click', e => { if (!menu.contains(e.target)) setMenu(
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); toggle.focus(); } });
 menu?.addEventListener('click', e => { if (e.target.closest('a, button')) setMenu(false); });
 
+if(new URLSearchParams(location.search).has("settings")){
+  if(getComputedStyle(toggle).display!=="none")setMenu(true);
+  document.getElementById("arcade-theme")?.focus();
+}
 // "/" focuses search; Escape in search clears it.
 if (search) {
   const hint = document.createElement('kbd');

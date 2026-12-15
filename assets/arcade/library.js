@@ -321,6 +321,10 @@ window.addEventListener("pageshow", () => {
   render();
 });
 render();
+const initial = new URLSearchParams(location.search);
+if (["favorites","recent","experimental"].includes(initial.get("view"))) {
+  document.querySelector('[data-view="'+initial.get("view")+'"]')?.click();
+}
 const dialog = document.querySelector("#backup-dialog");
 document.querySelector("#open-backups").onclick = () => dialog.showModal();
 document.querySelector("#export-saves").onclick = async () => {
@@ -364,3 +368,34 @@ try {
 } catch (error) {
   console.warn("Could not load arcade launch counts.", error);
 }
+
+if(initial.has("backups"))dialog.showModal();
+const clearFilters=document.createElement("button");
+clearFilters.id="clear-filters";
+clearFilters.type="button";
+clearFilters.textContent="Clear filters";
+document.querySelector(".library-tools").after(clearFilters);
+function syncClear(){
+  clearFilters.hidden=!search.value && !genre.value && sort.value==="default";
+}
+clearFilters.onclick=()=>{
+  search.value="";
+  genre.value="";
+  sort.value="default";
+  search.dispatchEvent(new Event("input"));
+  search.focus({preventScroll:true});
+};
+search.addEventListener("input",syncClear);
+genre.addEventListener("change",syncClear);
+sort.addEventListener("change",syncClear);
+syncClear();
+const jump=document.createElement("button");
+jump.id="jump-library";
+jump.textContent="↑ Search";
+jump.hidden=true;
+jump.onclick=()=>{
+  document.querySelector(".library-tools").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  search.focus({preventScroll:true});
+};
+document.body.append(jump);
+addEventListener("scroll",()=>{jump.hidden=scrollY<innerHeight},{passive:true});

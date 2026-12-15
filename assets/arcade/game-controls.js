@@ -16,8 +16,9 @@ if (window.self === window.top) {
 
   const back = existingBack ?? document.createElement("a");
   back.classList.add("arcade-game-back");
-  back.href = "/#games";
-  back.textContent = "← Back to AG Arcade";
+  const classic = /\/oss\/90s-games\/|\/launch\/(cupcakes|tower-blocks|solitaire)\.html/.test(location.pathname);
+  back.href = classic ? "/assets/arcade/casino/#classics" : "/#games";
+  back.textContent = classic ? "← Casino classics" : "← AG Arcade";
   header.prepend(back);
 
   const fullscreen = existingFullscreen ?? document.createElement("button");
@@ -25,7 +26,14 @@ if (window.self === window.top) {
   fullscreen.classList.add("arcade-game-fullscreen");
   fullscreen.textContent = "Fullscreen";
   header.append(fullscreen);
+  import("./menu.js");
 
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+  });
   if (!existingFullscreen) {
     fullscreen.addEventListener("click", async () => {
       const target = document.querySelector("iframe.player-frame") ?? document.documentElement;

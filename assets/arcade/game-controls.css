@@ -76,3 +76,13 @@
     justify-self: end;
   }
 }
+.arcade-game-controls.arcade-game-controls{background:#111b1d;color:#f6f3e8;min-height:54px;gap:10px;padding-block:8px}
+.arcade-game-controls :is(.arcade-game-back,.arcade-game-fullscreen){transition:background .16s,transform .16s}
+.arcade-game-controls h1{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+@media(max-width:700px){
+ .arcade-game-controls.arcade-game-controls{display:flex;flex-wrap:wrap;gap:5px;padding:7px}
+ .arcade-game-controls ag-navigation{margin-left:auto}
+ .arcade-game-controls .arcade-game-fullscreen{margin-left:0}
+ .arcade-game-controls h1{order:100;width:100%;font-size:13px;text-align:center}
+ .arcade-game-controls .arcade-online{display:none}
+}

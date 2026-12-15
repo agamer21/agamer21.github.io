@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const starts = {easy:500, medium:200, hard:100};
 const games = [
   ["Blackjack","♠","Get closer to 21 than the dealer without going over. Aces count as 1 or 11. The dealer stands on all 17s. A natural pays 3:2. A tie returns your bet. Double takes one more card and ends your turn."],
-  ["Plinko","∴","Choose 1–20 balls. Your total bet is divided across the balls. Combined winnings round to cents. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
+  ["Plinko","∴","Click Drop again while balls are falling. Choose 1–20 balls per click. Your total bet is divided across the balls. Combined winnings round to cents. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
   ["Slots","7","One payline. All five symbols are equally likely. Three 7s return 40×, any other triple returns 12×, and any pair returns 1×. All other spins lose the bet."],
   ["Poker","♦","Five-card draw. Hold the cards you want, then draw once. Returns include the bet.\nRoyal flush 250× · Straight flush 50×\nFour of a kind 25× · Full house 9×\nFlush 6× · Straight 4× · Three of a kind 3×\nTwo pair 2× · Pair of jacks or higher 1×"],
   ["Roulette","◎","Pick red or black for a 2× return, or green zero for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
@@ -21,7 +21,8 @@ function save(){
 function bank(){
   return state.banks[state.level] ??= {cash:starts[state.level],history:[],bet:10,round:null};
 }
-let game=bank().round?.game??0, busy=false, audio;
+const requestedGame=games.findIndex(([name])=>name.toLowerCase()===location.hash.slice(1));
+let game=bank().round?.game??Math.max(0,requestedGame), busy=false, audio;
 const money=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(n)?0:2, maximumFractionDigits:2});
 const random=n=>{
   const data=new Uint32Array(1);
@@ -45,7 +46,7 @@ function button(parent,text,action,primary=false){
   return b;
 }
 games.forEach(([name,icon],i)=>{
-  const b=button("tabs",name,()=>{game=i;show()});
+  const b=button("tabs",name,()=>{game=i;history.replaceState(null,"","#"+name.toLowerCase());show()});
   b.innerHTML="<b>"+icon+"</b>"+name;
 });
 const cents=value=>Math.round(value*100)/100;
@@ -62,19 +63,21 @@ $("allIn").onclick=()=>setStake(bank().cash);
 function ui(){
   const {cash,round,history}=bank();
   const locked=busy||!!round;
-  if(!locked && cash<bank().bet)bank().bet=cash||1;
+  const inFlight=flights.length>0;
+  const editing=document.activeElement===$("amount") && game===1;
+  if(!locked && !inFlight && cash<bank().bet)bank().bet=cash||1;
   $("amount").max=cash;
-  $("amount").value=round?.bet??bank().bet;
+  if(!editing)$("amount").value=round?.bet??bank().bet;
   for(const field of $("custom").elements)field.disabled=locked||cash<.01;
   $("allIn").setAttribute("aria-pressed",String(bank().bet===cash));
   $("balance").textContent=money(cash);
   $("level").value=state.level;
-  $("level").disabled=locked;
-  $("restart").disabled=busy;
+  $("level").disabled=locked||inFlight;
+  $("restart").disabled=busy||inFlight;
   $("audio").textContent=state.sound?"Sound on":"Sound off";
   $("bet").textContent=money(round?.bet??bank().bet);
   [...$("tabs").children].forEach((tab,i)=>{
-    tab.disabled=locked;tab.setAttribute("aria-pressed",game===i);
+    tab.disabled=locked||inFlight;tab.setAttribute("aria-pressed",game===i);
   });
   $("chips").replaceChildren();
   [1,5,10,25,50,100,250,500,1000].forEach((n,i)=>{
@@ -84,6 +87,10 @@ function ui(){
     b.disabled=locked||cash<n;
   });
   $("log").innerHTML=history.map(({name,net})=>'<div class="entry">'+games.find(([title])=>title===name)?.[0]+'<b class="'+(net>0?'win':net<0?'loss':'')+'">'+(net<0?'−':net>0?'+':'')+money(Math.abs(net))+'</b></div>').join("")||'<p class="empty">Your first result will appear here.</p>';
+  if(game===1 && (cash>=.01 || inFlight)){
+    renderDropControls();
+    return;
+  }
   $("actions").replaceChildren();
   if(busy)return;
   if(round){
@@ -97,16 +104,6 @@ function ui(){
     button("actions","Start over",restart,true);
   }else if(game===4){
     ["Red","Black","Zero"].forEach((color,i)=>button("actions",color,()=>spinWheel(i),i===0));
-  }else if(game===1){
-    const count=document.createElement("select");
-    count.setAttribute("aria-label","Balls per drop");
-    const max=Math.min(20,Math.round(bank().bet*100));
-    ballCount=Math.min(max,ballCount);
-    for(let n=1;n<=max;n++)count.add(new Option(n+(n===1?" ball":" balls"),n));
-    count.value=ballCount;
-    count.onchange=()=>{ballCount=Number(count.value);ui()};
-    $("actions").append(count);
-    button("actions","Drop · "+money(bank().bet),start,true);
   }else button("actions",["Deal","Drop ball","Spin","Deal"][game],start,true);
 }
 function settle(label,multiple,returnAmount){
@@ -118,7 +115,11 @@ function settle(label,multiple,returnAmount){
   return label+" · "+(net===0?"Bet returned":(net>0?"+":"−")+money(Math.abs(net)));
 }
 function finish(message){
-  busy=false;$("message").textContent=message;ui();sound(true);
+  busy=false;
+  $("message").textContent=message;
+  ui();
+  showResult();
+  sound(true);
 }
 function begin(){
   const account=bank();
@@ -217,14 +218,69 @@ async function spin(){
   const result=[random(5),random(5),random(5)],unique=new Set(result).size;
   const payout=unique===1?(result[0]===0?40:12):unique===2?1:0;
   const message=settle(unique===1?"Triple":unique===2?"Pair":"No match",payout);
+  reels(result);
+  const faces=document.querySelectorAll(".reels span");
   for(let i=0;i<20;i++){
-    reels(result.map((n,j)=>i<9+j*5?random(5):n));
+    faces.forEach((face,j)=>{
+      const stop=9+j*5;
+      if(i>stop)return;
+      face.textContent="7★♣♦♥"[i===stop?result[j]:random(5)];
+      if(i===stop)animate(face,[{transform:"translateY(-8px)"},{transform:"translateY(4px)"},{transform:"none"}],260);
+      else animate(face,[{filter:"blur(2px)",transform:"translateY(-3px)"},{transform:"translateY(3px)"}],55);
+    });
     if(i%3===0)sound();
     await pause(55);
   }
   finish(message);
 }
-let ballCount=1;
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let ballCount=state.ballCount||1;
+let flights=[];
+let frameId=0;
+let lastClickSound=0;
+const pocketGlow=Array(9).fill(0);
+const pegGlow=new Float64Array(36);
+let nextColor=0;
+
+function animate(el,frames,duration){
+  if(el && !reducedMotion.matches)el.animate(frames,{duration,easing:"cubic-bezier(.18,.75,.32,1)"});
+}
+function showResult(){
+  const profit=bank().history[0]?.net>0;
+  const tint=profit?"#92efbf":"#ffe4ab";
+  animate($("balance"),[{color:tint,transform:"translateY(-3px)"},{transform:"none"}],520);
+  animate($("log").firstElementChild,[{opacity:.3,transform:"translateX(12px)"},{opacity:1,transform:"none"}],300);
+  animate($("message"),[{opacity:.4,transform:"translateY(6px)"},{opacity:1,transform:"none"}],270);
+}
+function renderDropControls(){
+  let dropButton=$("dropButton");
+  if(!dropButton){
+    $("actions").innerHTML='<select id="batchSize" aria-label="Balls per drop"></select>';
+    dropButton=button("actions","Drop",start,true);
+    dropButton.id="dropButton";
+    $("batchSize").onchange=()=>{
+      ballCount=Number($("batchSize").value);
+      state.ballCount=ballCount;
+      save();
+      renderDropControls();
+    };
+  }
+  const count=$("batchSize");
+  const max=Math.min(20,Math.round(bank().bet*100));
+  if(count.options.length!==max){
+    count.replaceChildren();
+    for(let n=1;n<=max;n++)count.add(new Option(n+(n===1?" ball":" balls"),n));
+  }
+  ballCount=Math.min(state.ballCount||1,max);
+  count.value=ballCount;
+  dropButton.disabled=bank().cash<bank().bet;
+  dropButton.textContent="Drop · "+money(bank().bet);
+  if(flights.length){
+    $("message").textContent=flights.length+" drop"+(flights.length===1?"":"s")+" in play · "+
+      (dropButton.disabled?"Waiting for payout":"Click Drop again");
+  }
+}
+
 const bins=[10,3,1.5,.75,.25,.75,1.5,3,10];
 function board(points){
   let canvas=$("board");
@@ -234,49 +290,98 @@ function board(points){
   }
   const c=canvas.getContext("2d");c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,570,380);
   function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+  const now=performance.now();
   for(let row=0;row<8;row++)for(let i=0;i<=row;i++){
     const x=285+(i-row/2)*58,y=39+row*37;
-    circle(x,y+3,5,"#002b26");circle(x,y,5,"#ffebbb");
+    const glow=Math.max(0,(pegGlow[row*(row+1)/2+i]-now)/220);
+    if(glow>0)circle(x,y,6+10*(1-glow),"rgba(255,223,148,"+glow*.58+")");
+    circle(x,y+3,5,"#002b26");
+    circle(x,y,5+glow,glow?"#ffffff":"#ffebbb");
   }
   bins.forEach((n,i)=>{
     const x=285+(i-4)*58;
-    c.fillStyle=n>=4?"#efb960":n>=2?"#ffe5ae":"#103a31";
+    const glow=pocketGlow[i]-performance.now();
+    if(glow>0){c.shadowBlur=18;c.shadowColor="#fff09d"}
+    c.fillStyle=glow>0?"#fff4a4":n>=4?"#efb960":n>=2?"#ffe5ae":"#103a31";
     c.beginPath();c.roundRect(x-27,330,54,36,7);c.fill();
-    c.fillStyle=n>=2?"#252016":"#ffefcf";c.font="bold 15px Arial";c.textAlign="center";c.fillText(n+"×",x,353);
+    c.shadowBlur=0;
+    c.fillStyle=glow>0||n>=2?"#252016":"#ffefcf";c.font="bold 15px Arial";c.textAlign="center";c.fillText(n+"×",x,353);
   });
-  for(const ball of Array.isArray(points)?points:[points]){circle(ball.x,ball.y,10,"#ff8055");circle(ball.x-3,ball.y-3,3,"#ffe6c7")}
+  for(const ball of Array.isArray(points)?points:[points]){
+    const {x,y}=ball;
+    circle(x+1,y+3,10,"#07251f80");
+    circle(x,y,10,ball.color||"#ff8055");
+    circle(x-3,y-3,3,"#fffbdb");
+  }
 }
-async function drop(){
+function payDrop(ticket){
+  const account=bank();
+  account.cash=cents(account.cash+ticket.prize);
+  const net=cents(ticket.prize-ticket.bet);
+  account.history.unshift({name:"Plinko",net});
+  account.history.length=Math.min(6,account.history.length);
+  return ticket.label+" · "+(net===0?"Bet returned":(net>0?"+":"−")+money(Math.abs(net)));
+}
+function saveFlights(){
+  bank().pending=flights.map(f=>f.ticket);
+  save();
+}
+function drop(){
+  const account=bank();
+  const bet=account.round.bet;
   const balls=Array.from({length:ballCount},()=>{
     const steps=[0];
     for(let row=0;row<8;row++)steps.push(steps[row]+random(2));
     return steps;
   });
-  const returns=balls.reduce((total,path)=>total+bank().bet*bins[path[8]],0)/ballCount;
-  const label=ballCount===1?bins[balls[0][8]]+"× pocket":ballCount+" balls · Returned "+money(returns);
-  const message=settle(label,0,returns);
-  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const startTime=performance.now();
-  const duration=1440+(ballCount-1)*105;
-  let lastRow=-1;
-  while(!reduced){
-    const elapsed=performance.now()-startTime;
-    if(elapsed>=duration)break;
-    const positions=[];
-    balls.forEach((path,i)=>{
-      const progress=(elapsed-i*105)/180;
-      if(progress<0 || progress>=8)return;
+  const prize=cents(balls.reduce((total,path)=>total+bet*bins[path[8]],0)/balls.length);
+  const label=balls.length===1?bins[balls[0][8]]+"× pocket":balls.length+" balls · Returned "+money(prize);
+  const color=["#ff8055","#ffd05b","#9ce0ff","#efa9ef"][nextColor++%4];
+  flights.push({balls,color,start:performance.now(),ticket:{bet,prize,label},landed:0,rows:Array(balls.length).fill(-1)});
+  account.round=null;
+  saveFlights();
+  ui();
+  animate($("dropButton"),[{transform:"scale(.95)"},{transform:"scale(1)"}],160);
+  if(!frameId)frameId=requestAnimationFrame(tickPlinko);
+}
+function tickPlinko(now){
+  frameId=0;
+  const points=[];
+  let result="";
+  flights=flights.filter(flight=>{
+    for(let i=flight.landed;i<flight.balls.length;i++){
+      const path=flight.balls[i];
+      const progress=reducedMotion.matches?8:(now-flight.start-i*90)/180;
+      if(progress<0)break;
+      if(progress>=8){
+        flight.landed++;
+        pocketGlow[path[8]]=now+340;
+        if(now-lastClickSound>75){sound(true);lastClickSound=now}
+        continue;
+      }
       const row=Math.floor(progress),t=progress-row;
+      if(row!==flight.rows[i]){
+        flight.rows[i]=row;
+        pegGlow[row*(row+1)/2+path[row]]=now+220;
+        if(now-lastClickSound>105){sound();lastClickSound=now}
+      }
       const x=285+(path[row]-row/2)*58+(path[row+1]-path[row]-.5)*58*t;
-      positions.push({x,y:24+progress*37-65*t*(1-t)});
-    });
-    if(Math.floor(elapsed/180)!==lastRow){sound();lastRow=Math.floor(elapsed/180)}
-    board(positions);
-    await new Promise(requestAnimationFrame);
+      const y=24+progress*37-65*t*(1-t);
+      points.push({x,y,color:flight.color});
+    }
+    if(flight.landed<flight.balls.length)return true;
+    result=payDrop(flight.ticket);
+    return false;
+  });
+  board(points);
+  if(result){
+    saveFlights();
+    $("message").textContent=result;
+    ui();
+    showResult();
   }
-  const stacks=Array(9).fill(0);
-  board(balls.map(path=>({x:285+(path[8]-4)*58,y:318-11*stacks[path[8]]++})));
-  finish(message);
+  if(flights.length || pocketGlow.some(t=>t>now))frameId=requestAnimationFrame(tickPlinko);
+  else board({x:285,y:14});
 }
 const pockets=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 function wheel(index){
@@ -295,13 +400,28 @@ async function spinWheel(choice){
   busy=true;ui();
   const index=random(37),color=index===0?2:index%2?0:1;
   const message=settle(pockets[index]+" "+["red","black","green"][color],color===choice?(choice===2?36:2):0);
-  for(let i=0;i<=37;i++){wheel((index+i)%37);if(i%3===0)sound();await pause(14+i*i*.08)}
+  wheel(index);
+  const dial=$("scene").querySelector(".wheel");
+  if(!reducedMotion.matches){
+    dial.querySelector("strong").textContent="•";
+    const rotating=document.createElement("div");
+    rotating.className="rotor";
+    rotating.style.background=dial.style.background;
+    dial.style.background="none";
+    rotating.append(...dial.querySelectorAll("b"));
+    dial.prepend(rotating);
+    const turn=rotating.animate([{transform:"rotate(-1080deg)"},{transform:"rotate(0)"}],
+      {duration:2050,easing:"cubic-bezier(.12,.6,.19,1)"});
+    await turn.finished;
+    dial.querySelector("strong").textContent=pockets[index];
+  }
   finish(message);
 }
 function start(){
   if(!begin())return;
   const r=bank().round;
-  if(game===1||game===2){busy=true;ui();return game===1?drop():spin()}
+  if(game===1)return drop();
+  if(game===2){busy=true;ui();return spin()}
   r.deck=deck();r.player=r.deck.splice(0,game===0?2:5);
   if(game===0){
     r.dealer=r.deck.splice(0,2);
@@ -310,11 +430,13 @@ function start(){
   save();show();
 }
 function show(){
+  cancelAnimationFrame(frameId);
+  frameId=0;
   $("scene").replaceChildren();
-  $("scene").replaceChildren();
+  animate($("scene"),[{opacity:.35,transform:"translateY(9px)"},{opacity:1,transform:"none"}],320);
   const r=bank().round;
   $("title").textContent=games[game][0];
-  $("message").textContent=["Choose your bet and deal a hand.","Choose your total bet and ball count.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
+  $("message").textContent=["Choose your bet and deal a hand.","Click Drop as often as you like. Each click places one total bet.","Choose a chip to set your bet.","Deal five cards, then hold your favorites.","Choose a color or zero."][game];
   if(game===0){
     if(r){blackjack(r);$("message").textContent="Hit, stand or double down."}
     else $("scene").innerHTML='<div class="hand">'+card(null)+card(null)+'</div><div class="rule">Blackjack pays 3 to 2</div><div class="hand">'+card(12)+card(22)+'</div>';
@@ -347,4 +469,11 @@ $("info").onclose=()=>{
   }
   $("info").returnValue="";
 };
+
+// Recover already paid-for drops atomically if the page closed during the animation.
+if(bank().pending?.length){
+  for(const ticket of bank().pending)payDrop(ticket);
+  bank().pending=[];
+  save();
+}
 show();

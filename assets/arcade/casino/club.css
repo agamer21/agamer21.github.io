@@ -86,3 +86,48 @@ canvas{display:block;width:min(96%,610px);height:auto;max-height:46vh;object-fit
 #chips button:last-child{font-size:11px}
 #chips{row-gap:14px}
 #actions{max-width:100%}
+.options{justify-self:end;display:flex;align-items:center;gap:9px}
+#tabs button{position:relative}
+#tabs button[aria-pressed=true]{background:linear-gradient(transparent,#e6c4810c)}
+#actions button,#actions select{min-height:44px}
+#dropButton{min-width:142px;touch-action:manipulation}
+.wheel:before{z-index:3}
+.rotor{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center}
+.wheel strong{z-index:1}
+#scene:after{content:"";position:absolute;inset:6% 10%;border:1px dashed #fbe6a524;border-radius:50%;pointer-events:none;z-index:-1}
+#scene .card:nth-child(2){animation-delay:45ms}
+#scene .card:nth-child(3){animation-delay:90ms}
+#scene .card:nth-child(4){animation-delay:135ms}
+#scene .card:nth-child(5){animation-delay:180ms}
+#scene .card{transition:transform .18s ease,box-shadow .18s ease}
+#scene .poker .card:hover{box-shadow:0 4px #d6b776,0 10px 20px #021c1899}
+#scene .poker .card[aria-pressed=true]{box-shadow:0 4px #d6b776,0 0 22px #eccc7766}
+#scene .poker .card[aria-pressed=true]:after{bottom:auto}
+.table{background:radial-gradient(ellipse at 50% 32%,#257957,#12543d 59%,#083427)}
+#balance{font-variant-numeric:tabular-nums}
+#classics{scroll-margin-top:18px}
+@media(prefers-reduced-motion:no-preference){
+ button,.classics a,.options a{transition:transform .16s,background-color .16s,box-shadow .16s}
+ button:not(:disabled):active{transform:scale(.95)}
+ .classics a:hover{transform:translateY(-3px);border-color:#e6c48177}
+ #chips button:not(:disabled):hover{transform:translateY(-5px);box-shadow:0 6px 0 #001c18,0 0 15px #ffe09e45}
+ .gold:not(:disabled):hover{box-shadow:0 3px #876533,0 0 22px #eecf8240}
+ dialog[open]{animation:reveal .22s ease-out}
+ @keyframes reveal{from{opacity:0;translate:0 12px}}
+}
+@media(max-width:680px){header{display:flex;justify-content:space-between;gap:5px}.options{gap:4px}.brand{font-size:16px}#tabs{scrollbar-width:thin}.controls{justify-content:center}#tabs button{flex-shrink:0}}
+@media(max-width:415px){header .brand{display:none}}
+@media(max-width:1040px){.wallet{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}#balance{margin:0}.wallet label{display:none}.wallet select{margin:0}.wallet #restart{width:auto}}
+
+@media(max-width:1040px){.layout{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:minmax(0,1fr)}.history{display:block}.wallet{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.wallet{padding:14px}#chips{justify-content:center}#balance{font-size:30px}#custom{justify-content:center}}
+
+/* Keep injected attendance counters separate from the table controls. */
+body>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body>header>a{order:-1}
+body>header .brand{margin-inline:auto}
+body>header .options{margin-left:auto}
+body>header .arcade-online{font-size:12px}
+@media(max-width:950px){body>header .arcade-online{display:none}body>header .options{margin-left:0}body>header{justify-content:space-between}}
+@media(max-width:500px){body>header{gap:4px}}
+#actions button,#chips button{user-select:none}
