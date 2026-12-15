@@ -1,0 +1,21 @@
+HIT8OX by Vlad-Constantin Comarlau (2023)
+Original cartridge: https://www.lexaloffle.com/bbs/?pid=hit8ox-8
+Cartridge license: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Original game page: https://vladcomarlau.itch.io/hit8ox
+CRT shader by Mattias Gustavsson, template implementation by carlc27843.
+PICO-8 runtime by Lexaloffle Games. Default HTML shell CC0.
+HTML source: Ultimate Game Stash / clhit8ox.html
+AG Arcade changes: relative runtime URL, local title and credits.
+Unmodified runtime and cartridge bundle: https://cdn.jsdelivr.net/gh/Stinkalistic/junk@main/hit8ox.js
+SHA256: dcc49c61266e4450e1383e5303e5d5b78c83996ba65e779d6fd53abca619c368
+
+Licence
+
+Copyright (c) 2023 Vlad-Constantin Comarlau
+
+Any person obtaining a copy of this software and associated documentation files (the "Software") is prohibited to sublicense and/or sell copies of the Software.
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
