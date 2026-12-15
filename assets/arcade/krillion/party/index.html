@@ -10,7 +10,7 @@
 <link rel="icon" href="/assets/arcade/krillion/assets/favicon.png" type="image/png">
 <link rel="preload" href="/assets/arcade/krillion/assets/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/arcade/krillion/style.css?v=dive-archive">
-<link rel="stylesheet" href="/assets/arcade/krillion/party/party.css?v=4">
+<link rel="stylesheet" href="/assets/arcade/krillion/party/party.css?v=5">
 </head>
 <body class="party">
 <main class="party-wrap">
@@ -32,6 +32,7 @@
       <button class="quiet" type="submit">JOIN</button>
     </form>
     <p id="start-error" class="error" hidden></p>
+    <p id="relay-check" class="party-check wait" role="status">Checking connection…</p>
     <p class="party-fine">Messages are relayed through a free public MQTT server (EMQX / HiveMQ) using your room code as a private topic. Nothing else is stored.</p>
   </section>
 
@@ -81,6 +82,6 @@
 
   <p id="net-status" class="party-net" aria-live="polite"></p>
 </main>
-<script type="module" src="/assets/arcade/krillion/party/party.mjs?v=5"></script>
+<script type="module" src="/assets/arcade/krillion/party/party.mjs?v=6"></script>
 </body>
 </html>

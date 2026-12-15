@@ -139,6 +139,34 @@ function leaveRoom() {
   clearInterval(hostTimer.id);
 }
 
+// ---------- connection check ----------
+// Tries each relay once so a blocked network is obvious before anyone hosts or joins.
+const relayName = url => { try { return new URL(url).hostname.replace(/^broker\./, '').split('.')[0].toUpperCase(); } catch { return 'RELAY'; } };
+let checking = false;
+async function checkRelays() {
+  if (checking) return;
+  checking = true;
+  const box = $('relay-check');
+  box.className = 'party-check wait';
+  box.innerHTML = 'Checking connection…';
+  const results = await Promise.all(BROKERS.map(async url => {
+    const t0 = performance.now();
+    try {
+      const c = await connectBroker(url, { reconnectPeriod: 0, connectTimeout: 6000 });
+      c.end(true);
+      return { name: relayName(url), ok: true, ms: Math.round(performance.now() - t0) };
+    } catch { return { name: relayName(url), ok: false }; }
+  }));
+  const up = results.filter(r => r.ok).length;
+  const list = results.map(r => `${r.ok ? '✓' : '✕'} ${esc(r.name)}${r.ok ? ` ${r.ms} ms` : ''}`).join(' · ');
+  if (up === results.length) { box.className = 'party-check ok'; box.innerHTML = `Connection OK. ${list}`; }
+  else if (up) { box.className = 'party-check warn'; box.innerHTML = `Partly connected. ${list}<br>Rooms hosted on the blocked relay won't open for you. You can still host and join the rest.`; }
+  else { box.className = 'party-check bad'; box.innerHTML = `Can't reach the relay. ${list}<br>Your network, VPN or ad blocker is blocking it. Try mobile data, turn off the ad blocker, or switch networks. <button type="button" id="recheck" class="linkish">Check again</button>`; }
+  const re = $('recheck'); if (re) re.onclick = () => { checking = false; checkRelays(); };
+  checking = false;
+}
+checkRelays();
+
 // ---------- host ----------
 function hostHandle(msg) {
   if (!msg || typeof msg !== 'object' || !validId(msg.id)) return;

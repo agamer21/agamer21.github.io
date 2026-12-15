@@ -16,6 +16,11 @@ body.party{min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#143
 .party-join .party-input{flex:2;text-transform:uppercase;letter-spacing:.3em;text-align:center}
 .party-join .quiet{flex:1}
 .party-fine{color:#58708f;font-size:14px;margin:16px 0 0;line-height:1.2}
+.party-check{margin:14px 0 0;padding:8px 10px;border:1px solid #2a4564;background:#050d19;font-size:15px;line-height:1.25;color:var(--muted)}
+.party-check.ok{border-color:#2f7a4d;color:#7fe0a3}
+.party-check.warn{border-color:#8a6d1f;color:#f0cf6a}
+.party-check.bad{border-color:#8a2f2f;color:#ff9b9b}
+.party-check .linkish{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .party-code-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#050d19;border:1px dashed #2a4564;padding:12px 14px;color:var(--muted);letter-spacing:.14em}
 .party-code-box strong{color:var(--gold);font-weight:400;font-size:44px;letter-spacing:.3em;flex:1}
 .party-code-box .quiet{flex:0 0 auto}
