@@ -6,7 +6,7 @@ const games = [
   ["Plinko","∴","Click Drop again while balls are falling. Choose 1–20 balls per click. Your total bet is divided across the balls. Combined winnings round to cents. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
   ["Slots","7","One payline. All five symbols are equally likely. Three 7s return 40×, any other triple returns 12×, and any pair returns 1×. All other spins lose the bet."],
   ["Poker","♦","Five-card draw. Hold the cards you want, then draw once. Returns include the bet.\nRoyal flush 250× · Straight flush 50×\nFour of a kind 25× · Full house 9×\nFlush 6× · Straight 4× · Three of a kind 3×\nTwo pair 2× · Pair of jacks or higher 1×"],
-  ["Roulette","◎","Pick red or black for a 2× return, or green zero for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
+  ["Roulette","◎","Pick red or black for a 2× return, or green zero or any single number 0–36 for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
 ];
 const key="agArcade.casino.v1";
 let state={level:"easy",sound:true,banks:{}};
@@ -104,6 +104,10 @@ function ui(){
     button("actions","Start over",restart,true);
   }else if(game===4){
     ["Red","Black","Zero"].forEach((color,i)=>button("actions",color,()=>spinWheel(i),i===0));
+    const pick=document.createElement("input");pick.type="number";pick.min=0;pick.max=36;pick.step=1;pick.value=pickedNumber;pick.setAttribute("aria-label","Pick a number from 0 to 36");pick.style.cssText="width:4.5em;padding:.5em;margin-left:.5em;border-radius:6px;border:1px solid #555;background:#111;color:#fff";
+    pick.oninput=()=>{pickedNumber=Math.max(0,Math.min(36,Math.floor(+pick.value)||0));};
+    $("actions").append(pick);
+    button("actions","Number",()=>spinWheel(3,Math.max(0,Math.min(36,Math.floor(+pick.value)||0))));
   }else button("actions",["Deal","Drop ball","Spin","Deal"][game],start,true);
 }
 function settle(label,multiple,returnAmount){
@@ -395,11 +399,13 @@ function wheel(index){
   });
   w.firstChild.textContent=pockets[index];
 }
-async function spinWheel(choice){
+let pickedNumber=7;
+async function spinWheel(choice,num){
   if(!begin())return;
   busy=true;ui();
   const index=random(37),color=index===0?2:index%2?0:1;
-  const message=settle(pockets[index]+" "+["red","black","green"][color],color===choice?(choice===2?36:2):0);
+  const won=choice===3?pockets[index]===num:color===choice;
+  const message=settle(pockets[index]+" "+["red","black","green"][color]+(choice===3?" (you picked "+num+")":""),won?(choice>=2?36:2):0);
   wheel(index);
   const dial=$("scene").querySelector(".wheel");
   if(!reducedMotion.matches){
