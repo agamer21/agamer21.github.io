@@ -6,7 +6,7 @@ const games = [
   ["Plinko","∴","Click Drop again while balls are falling. Choose 1–20 balls per click. Your total bet is divided across the balls. Combined winnings round to cents. Each ball takes its own path through eight rows. Each bounce goes left or right with equal odds. The multiplier on the landing pocket includes your original bet."],
   ["Slots","7","One payline. All five symbols are equally likely. Three 7s return 40×, any other triple returns 12×, and any pair returns 1×. All other spins lose the bet."],
   ["Poker","♦","Five-card draw. Hold the cards you want, then draw once. Returns include the bet.\nRoyal flush 250× · Straight flush 50×\nFour of a kind 25× · Full house 9×\nFlush 6× · Straight 4× · Three of a kind 3×\nTwo pair 2× · Pair of jacks or higher 1×"],
-  ["Roulette","◎","Pick red or black for a 2× return, or green zero or any single number 0–36 for 36×. Each of the 37 pockets is equally likely. Returns include the bet."]
+  ["Roulette","◎","Click the table to bet on red or black (2×) or any single number 0–36 (36×), then press Spin. Each of the 37 pockets is equally likely. Returns include the bet."]
 ];
 const key="agArcade.casino.v1";
 let state={level:"easy",sound:true,banks:{}};
@@ -103,11 +103,7 @@ function ui(){
     $("message").textContent="Below the minimum bet. Start over for a fresh balance.";
     button("actions","Start over",restart,true);
   }else if(game===4){
-    ["Red","Black","Zero"].forEach((color,i)=>button("actions",color,()=>spinWheel(i),i===0));
-    const pick=document.createElement("input");pick.type="number";pick.min=0;pick.max=36;pick.step=1;pick.value=pickedNumber;pick.setAttribute("aria-label","Pick a number from 0 to 36");pick.style.cssText="width:4.5em;padding:.5em;margin-left:.5em;border-radius:6px;border:1px solid #555;background:#111;color:#fff";
-    pick.oninput=()=>{pickedNumber=Math.max(0,Math.min(36,Math.floor(+pick.value)||0));};
-    $("actions").append(pick);
-    button("actions","Number",()=>spinWheel(3,Math.max(0,Math.min(36,Math.floor(+pick.value)||0))));
+    button("actions","Spin",spinWheel,true);
   }else button("actions",["Deal","Drop ball","Spin","Deal"][game],start,true);
 }
 function settle(label,multiple,returnAmount){
@@ -388,39 +384,53 @@ function tickPlinko(now){
   else board({x:285,y:14});
 }
 const pockets=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-function wheel(index){
-  const step=360/37;
-  const colors=pockets.map((n,i)=>(i===0?"#21825e":i%2?"#ad343b":"#1d2424")+" "+i*step+"deg "+(i+1)*step+"deg");
-  $("scene").innerHTML='<div class="wheel"><strong></strong></div>';
-  const w=$("scene").firstChild;
-  w.style.background="conic-gradient(from "+(-(index+.5)*step)+"deg,"+colors.join(",")+")";
-  pockets.forEach((n,i)=>{
-    const b=document.createElement("b");b.textContent=n;b.style.setProperty("--a",(i-index)*step+"deg");w.append(b);
+const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const hue=n=>n===0?"green":REDS.has(n)?"red":"black";
+let rBet={kind:"red"},rLast=0;
+const betName=b=>b.kind==="num"?"number "+b.n:b.kind;
+function rouletteScene(index){
+  const step=360/37, hex={green:"#1f7a52",red:"#b3202c",black:"#17181a"};
+  const cone=pockets.map((n,i)=>hex[hue(n)]+" "+i*step+"deg "+(i+1)*step+"deg").join(",");
+  let cells="";
+  for(let r=0;r<3;r++)for(let c=0;c<12;c++){const n=c*3+3-r;cells+='<button class="rc '+hue(n)+'" data-n="'+n+'" style="grid-row:'+(r+1)+';grid-column:'+(c+2)+'">'+n+'</button>';}
+  $("scene").innerHTML='<div class="rwrap"><div class="rw"><div class="rtrack"></div><div class="rotor2" style="background:conic-gradient(from '+(-(index+.5)*step)+'deg,'+cone+')"></div><div class="rmark"></div><div class="ballw"><i class="ball" style="opacity:0"></i></div></div>'
+   +'<div class="felt"><button class="rc green" data-n="0" style="grid-row:1/4;grid-column:1">0</button>'+cells
+   +'<button class="rb red" data-k="red" style="grid-row:4;grid-column:2/8">RED · 2×</button><button class="rb black" data-k="black" style="grid-row:4;grid-column:8/14">BLACK · 2×</button></div></div>';
+  const rot=$("scene").querySelector(".rotor2");
+  pockets.forEach((n,i)=>{const b=document.createElement("b");b.textContent=n;b.style.setProperty("--a",(i-index)*step+"deg");rot.append(b);});
+  const hub=document.createElement("div");hub.className="hub";hub.innerHTML="<span></span>";rot.append(hub);
+  hub.firstChild.textContent=pockets[index];
+  $("scene").querySelectorAll(".felt button").forEach(btn=>{
+    const mine=btn.dataset.k?rBet.kind===btn.dataset.k:rBet.kind==="num"&&rBet.n===+btn.dataset.n;
+    if(mine)btn.classList.add("sel");
+    btn.onclick=()=>{if(busy)return;rBet=btn.dataset.k?{kind:btn.dataset.k}:{kind:"num",n:+btn.dataset.n};
+      $("scene").querySelectorAll(".felt .sel").forEach(e=>e.classList.remove("sel"));btn.classList.add("sel");
+      $("message").textContent="Betting on "+betName(rBet)+". Press Spin.";sound();};
   });
-  w.firstChild.textContent=pockets[index];
+  return rot;
 }
-let pickedNumber=7;
-async function spinWheel(choice,num){
+function wheel(index){rouletteScene(index);}
+async function spinWheel(){
   if(!begin())return;
   busy=true;ui();
-  const index=random(37),color=index===0?2:index%2?0:1;
-  const won=choice===3?pockets[index]===num:color===choice;
-  const message=settle(pockets[index]+" "+["red","black","green"][color]+(choice===3?" (you picked "+num+")":""),won?(choice>=2?36:2):0);
-  wheel(index);
-  const dial=$("scene").querySelector(".wheel");
+  const index=random(37),n=pockets[index],color=hue(n),bet={...rBet};
+  const won=bet.kind==="num"?n===bet.n:bet.kind===color;
+  const message=settle(n+" "+color+" · bet "+betName(bet),won?(bet.kind==="num"?36:2):0);
+  rouletteScene(index);rLast=index;
+  const sc=$("scene"),rot=sc.querySelector(".rotor2"),hub=sc.querySelector(".hub span"),bw=sc.querySelector(".ballw"),ball=sc.querySelector(".ball");
   if(!reducedMotion.matches){
-    dial.querySelector("strong").textContent="•";
-    const rotating=document.createElement("div");
-    rotating.className="rotor";
-    rotating.style.background=dial.style.background;
-    dial.style.background="none";
-    rotating.append(...dial.querySelectorAll("b"));
-    dial.prepend(rotating);
-    const turn=rotating.animate([{transform:"rotate(-1080deg)"},{transform:"rotate(0)"}],
-      {duration:2050,easing:"cubic-bezier(.12,.6,.19,1)"});
-    await turn.finished;
-    dial.querySelector("strong").textContent=pockets[index];
+    hub.textContent="•";ball.style.opacity=1;
+    const D=4600;
+    rot.animate([{transform:"rotate(-1080deg)"},{transform:"rotate(0)"}],{duration:D,easing:"cubic-bezier(.12,.6,.19,1)"});
+    bw.animate([{transform:"rotate(2160deg)"},{transform:"rotate(0)"}],{duration:D,easing:"cubic-bezier(.25,.55,.3,1)"});
+    const spinDone=ball.animate([{top:"8.5%",offset:0},{top:"8.5%",offset:.62},{top:"12%",offset:.76},{top:"17%",offset:.86},{top:"14.5%",offset:.92},{top:"16.5%",offset:1}],{duration:D,easing:"linear"});
+    const tick=setInterval(()=>sound(),230);
+    await spinDone.finished;clearInterval(tick);
   }
+  ball.style.opacity=1;ball.style.top="16.5%";
+  hub.textContent=n;sc.querySelector(".hub").className="hub "+color;
+  const win=[...sc.querySelectorAll(".felt button")].find(e=>+e.dataset.n===n&&e.dataset.n!==undefined);
+  if(win)win.classList.add("hit");
   finish(message);
 }
 function start(){
@@ -453,7 +463,7 @@ function show(){
     poker(r||{player:Array(5).fill(null)},!!r);
     if(r)$("message").textContent="Select cards to hold, then draw.";
   }
-  if(game===4)wheel(0);
+  if(game===4)wheel(rLast);
   ui();
 }
 $("level").onchange=e=>{state.level=e.target.value;game=bank().round?.game??game;save();show()};
