@@ -132,27 +132,24 @@ body>header .arcade-online{font-size:12px}
 @media(max-width:500px){body>header{gap:4px}}
 #actions button,#chips button{user-select:none}
 
-.rwrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px;width:100%}
-.rw{--w:clamp(200px,26vw,320px);position:relative;width:var(--w);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#5b351b 55%,#8a5a2c 75%,#3e2210 100%);box-shadow:0 12px 30px #000a,inset 0 0 0 3px #d9b56a,inset 0 0 18px #000}
-.rtrack{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#1a1a1a 60%,#6f6a60 72%,#2b2b2b 100%);box-shadow:inset 0 0 14px #000}
-.rotor2{position:absolute;inset:14%;border-radius:50%;box-shadow:0 0 0 3px #d9b56a,inset 0 0 14px #0009;overflow:hidden}
-.rotor2:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#e4c47c 0 .35deg,transparent .35deg 9.7297deg);opacity:.8;transform:rotate(calc(-4.8648deg))}
-.rotor2 b{position:absolute;left:50%;top:50%;margin:-.6em 0 0 -.8em;width:1.6em;text-align:center;font:700 clamp(8px,1.05vw,12px) Georgia;color:#fff;transform:rotate(var(--a)) translateY(calc(var(--w)*-.265));text-shadow:0 1px 2px #000}
-.hub{position:absolute;inset:27%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f5df9e,#b8893a 55%,#6b4a18);box-shadow:0 0 0 3px #7a5420,0 4px 10px #0008;font:700 clamp(20px,3vw,34px) Georgia;color:#201407}
-.hub.red{color:#a1141f}.hub.green{color:#14663f}
-.hub:before,.hub:after{content:"";position:absolute;inset:44% -2%;background:linear-gradient(#0000,#fff6,#0000);border-radius:8px}
-.hub:after{transform:rotate(90deg)}
-.hub span{position:relative;z-index:1;text-shadow:0 1px 0 #fff8}
-.rmark{position:absolute;top:2.5%;left:calc(50% - 7px);border-top:14px solid #ffe3a0;border-inline:7px solid transparent;z-index:4;filter:drop-shadow(0 2px 2px #0008)}
-.ballw{position:absolute;inset:0;z-index:3;pointer-events:none}
-.ball{position:absolute;left:48.2%;top:8.5%;width:3.6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd6da 60%,#7d868b);box-shadow:0 2px 4px #000c}
-.felt{display:grid;grid-template-columns:1.1fr repeat(12,1fr);grid-template-rows:repeat(3,1fr) auto;gap:3px;padding:10px;flex:1 1 380px;max-width:620px;min-width:0;box-sizing:border-box;background:#0e5a3a;border:6px solid #5b351b;border-radius:10px;box-shadow:inset 0 0 40px #0008,0 10px 24px #0007}
-.felt button{font:700 clamp(12px,1.5vw,18px) Georgia;color:#fff;border:2px solid #e8d9a0aa;border-radius:6px;padding:clamp(6px,1.2vw,12px) 0;cursor:pointer;position:relative;transition:transform .12s,box-shadow .12s}
-.felt .red{background:#b3202c}.felt .black{background:#16181a}.felt .green{background:#1f7a52}
-.felt .rb{padding:10px 4px;font-size:clamp(11px,1.3vw,15px);letter-spacing:.08em}
-.felt button:hover{transform:translateY(-2px);box-shadow:0 4px 10px #0008}
-.felt button.sel{outline:3px solid #ffe08a;box-shadow:0 0 14px #ffe08a99}
-.felt button.sel:after{content:"";position:absolute;right:3px;bottom:3px;width:42%;aspect-ratio:1;max-width:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d19a2a);border:2px dashed #7a5420}
-.felt button.hit{animation:rhit .7s ease-in-out 4;box-shadow:0 0 18px #fff}
-@keyframes rhit{50%{filter:brightness(1.8)}}
-@media(prefers-reduced-motion:reduce){.felt button.hit{animation:none}}
+.rwrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px;width:100%}
+.wheelbox{position:relative;width:clamp(210px,27vw,330px)}
+.wheelbox canvas{width:100%;height:auto;display:block;cursor:pointer;filter:drop-shadow(0 14px 22px #000a)}
+.rres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);width:22%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(18px,3.2vw,34px) Georgia;color:#fff;opacity:0;pointer-events:none;box-shadow:0 0 0 3px #f3d487,0 6px 16px #000a;transition:opacity .3s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.rres.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rres.red{background:#c4222e}.rres.black{background:#17191b}.rres.green{background:#1f8a5c}
+.hist{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px;min-height:24px}
+.hist b{min-width:24px;padding:3px 5px;text-align:center;font:700 12px Georgia;border-radius:4px;color:#fff;border:1px solid #f3d48755}
+.hist .red{background:#b3202c}.hist .black{background:#16181a}.hist .green{background:#1f7a52}
+.felt{display:grid;grid-template-columns:1.15fr repeat(12,1fr) 1.1fr;grid-template-rows:repeat(3,1fr) auto auto;gap:3px;padding:10px;flex:1 1 400px;max-width:680px;min-width:0;box-sizing:border-box;background:linear-gradient(#0f6a43,#0b4d32);border:7px solid #5b351b;border-radius:12px;box-shadow:inset 0 0 50px #0009,0 10px 24px #0007,0 0 0 2px #d9b56a}
+.felt button{font:700 clamp(11px,1.4vw,17px) Georgia;color:#fff;background:transparent;border:2px solid #e8d9a0aa;border-radius:5px;padding:clamp(6px,1.1vw,12px) 0;cursor:pointer;position:relative;transition:transform .1s,box-shadow .12s,filter .12s}
+.felt .rc.red{background:#b3202c}.felt .rc.black{background:#16181a}.felt .rc.green{background:#1f7a52}
+.felt .rb{font-size:clamp(10px,1.2vw,14px);letter-spacing:.05em;padding:clamp(8px,1.2vw,13px) 2px}
+.felt .dm{display:inline-block;width:1.6em;height:1em;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.felt .dm.red{background:#d8303c}.felt .dm.black{background:#111;outline:1px solid #fff4}
+.felt button:hover{filter:brightness(1.25)}
+.felt .chip{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(78%,34px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(8px,1vw,12px) system-ui;color:#fff;background:radial-gradient(circle,var(--chip) 52%,#fff 54% 60%,var(--chip) 62%);border:2px dashed #fff9;box-shadow:0 3px 6px #000b;pointer-events:none;animation:chipdrop .25s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chipdrop{from{translate:-50% -170%;opacity:0}}
+.felt button.hit{animation:rhit .6s ease-in-out 5;box-shadow:0 0 16px #fff}
+@keyframes rhit{50%{filter:brightness(2)}}
+@media(prefers-reduced-motion:reduce){.felt button.hit,.felt .chip{animation:none}}
